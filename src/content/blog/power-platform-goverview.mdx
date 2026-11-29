@@ -1,0 +1,177 @@
+---
+title: "Power Platform GOVerview: A Read-Only Governance Review in One Script"
+description: "One PowerShell script reads your Power Platform tenant, scores it against a governance framework, and writes a report that says what to fix first and why."
+pubDate: 2026-11-19
+tags: ["Power Platform", "Copilot Studio", "Governance", "Security", "PowerShell"]
+draft: true
+featured: false
+---
+
+import Screenshot from "@/components/Screenshot.astro";
+import summary from "@/assets/blog/power-platform-goverview/summary.png";
+import startHere from "@/assets/blog/power-platform-goverview/start-here.png";
+import roadmap from "@/assets/blog/power-platform-goverview/roadmap.png";
+import scorecard from "@/assets/blog/power-platform-goverview/scorecard.png";
+import agents from "@/assets/blog/power-platform-goverview/agents.png";
+import environments from "@/assets/blog/power-platform-goverview/environments.png";
+import findingDetail from "@/assets/blog/power-platform-goverview/finding-detail.png";
+
+Someone asks how well your Power Platform tenant is governed. You open the Power Platform admin center, then Microsoft Entra, then Copilot Studio, then a few Dataverse environments, and somewhere around the third tab you lose track of what you already checked.
+
+I built Power Platform GOVerview so that question has one answer you can hand to someone. It's a single PowerShell script that reads your tenant, scores what it finds, and writes a self-contained HTML report plus CSV and JSON exports. It only reads. It never creates, changes, or deletes anything.
+
+A note up front: this is a personal project, not an official Microsoft product, and Microsoft doesn't support it. I built it to help customers see the current state of their Power Platform governance, and the results are a starting point for a conversation, not a verdict.
+
+## What it is
+
+The script is `Invoke-PPCSReview.ps1`, and it follows an assessment framework of 167 items across 18 governance areas. The areas roll up into six sections: Foundation, Data and identity, Build platforms, Copilot Studio, Operate, and Usage.
+
+About 90 of those 167 items are automated, fully or in part. The rest show up in the report as manual checks, each with what to look at, how to verify it, and the target state. Things like a governance charter, maker training, and an incident response runbook can't be read from an API, so the report lists them instead of skipping them.
+
+## Run it
+
+You need PowerShell 7 or later (Windows PowerShell 5.1 works but can fail on large inventory responses) and a signed-in user with the Power Platform Administrator or Global Administrator role. The default sign-in uses a device code and needs no extra modules.
+
+```powershell
+git clone https://github.com/russrimm/PPAssessmentReporter.git
+cd PPAssessmentReporter
+
+# Interactive sign-in, open the report when it finishes
+.\Invoke-PPCSReview.ps1 -OpenReport
+
+# A specific customer tenant, skipping checks you can't access
+.\Invoke-PPCSReview.ps1 -TenantId contoso.onmicrosoft.com -CustomerName "Contoso" -SkipDataverse -SkipEntra
+
+# Compare with a previous run
+.\Invoke-PPCSReview.ps1 -BaselinePath .\PPCS-Review-20261101-090000
+
+# Replace names, accounts, IDs, and URLs with pseudonyms so you can share the result
+.\Invoke-PPCSReview.ps1 -Redact
+```
+
+If Windows blocks the script because it came from the internet, read it first, then run `Unblock-File -LiteralPath .\Invoke-PPCSReview.ps1`. If PowerShell says running scripts is disabled and your organization's policy allows it, `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned` changes that for the current window only.
+
+Each run writes a `PPCS-Review-<timestamp>` folder. Open `report.html` and you're looking at the result.
+
+The script reads from four places, and each one has its own access requirement:
+
+- **Power Platform API:** inventory of apps, flows, agents, and environments, plus settings, Advisor recommendations, capacity, and licensing. Needs Power Platform Administrator or Global Administrator.
+- **Business Application Platform endpoints:** tenant settings, tenant isolation, data policies, and Managed Environment settings. Same role.
+- **Microsoft Graph:** admin role assignments, Conditional Access policies, and owner lookups. Needs Global Reader or another directory reader role, with admin consent for the delegated permissions.
+- **Dataverse, per environment:** auditing, System Administrators, solutions, and Copilot Studio agent details. Needs a security role in each environment that can read those tables, typically System Administrator.
+
+Service principals aren't supported, because the inventory endpoint returns a 403 to them. And when your account can't read something, the check comes back as **Not verified**, never as a pass. If you don't have access to a source, skip it with `-SkipEntra`, `-SkipDataverse`, `-SkipLegacyApis`, or `-SkipUsage` and the rest of the review still runs.
+
+## A tour of the report
+
+### Summary
+
+The top of the report is an executive summary: an overall maturity band (At risk, Developing, Established, or Leading), the score, how many Critical and High gaps are open, and a set of governance tiles. The tiles include the percentage of Managed Environments, unauthenticated agents, agents shared with the entire tenant, agents using maker credentials, and orphaned assets.
+
+<Screenshot
+  src={summary}
+  alt="Report summary showing a Developing maturity band at 55 percent, a redacted-for-sharing banner, findings by status, open items by severity, and governance tiles for environments, agents, apps, and flows"
+  caption="The executive summary from a v2.2.0 run against my demo tenant, with -Redact turned on."
+/>
+
+Every screenshot in this post comes from that one run. I used `-Redact`, so environments show up as Environment 001, agents as Agent 017, and accounts as user001@redacted.example. The counts, ratings, and rankings are the real ones. Owner names that appear are my own demo account.
+
+The score is points divided by twice the number of scored checks, where Pass is 2, Warning is 1, and Fail is 0. Info and Not verified results aren't scored. A Critical gap holds an area, or the whole tenant, at Developing until it's fixed. And if 25 percent or more of the checks couldn't be verified, the rating is marked Provisional so nobody reads a thin data set as a clean result.
+
+### Start here
+
+If you only have an hour, this is the section to read. It rolls the framework's 16 highest-value checks into one table, each with a result and what the script found: admin roles and Privileged Identity Management ("PIM"), the tenant data policy, the default environment, unauthenticated agents, maker-provided credentials, sharing with Everyone, knowledge oversharing, audit, orphaned assets, and spend controls. The last two rank by real usage.
+
+<Screenshot
+  src={startHere}
+  alt="Start here table listing the highest-value checks with a result badge, a short finding, the assessment area, and the framework checklist items"
+  caption="Start here: the highest-value checks, each linked to the findings behind it."
+/>
+
+### Fix these first and the roadmap
+
+"Fix these first" ranks every Fail and Warning by severity, then Fail before Warning. Each item has a one-sentence **Do** and a one-sentence **Why**, so the person reading the report doesn't have to guess the reason behind the ask. Findings with the same root cause, such as orphaned assets, appear once.
+
+The same items are also placed on a 30/60/90-day roadmap: Contain, Standardize, Automate and measure, and Optimize. Critical goes to Contain, High goes to Standardize, and the rest land later depending on severity and status. Each item also names the role best placed to fix it (Power Platform admin, Entra / identity admin, Security and compliance, Environment admin, Maker or asset owner, or Governance lead) and how much work it is: Quick win, Policy or process change, or Project.
+
+<Screenshot
+  src={roadmap}
+  alt="Suggested 30, 60, and 90 day roadmap with four columns: Contain, Standardize, Automate and measure, and Optimize,   each listing findings with status badges, a suggested owner role, and an effort level"
+    caption="The roadmap turns open findings into a sequence, with a suggested owner and effort on each item."
+/>
+
+### Scorecard by area
+
+Each of the 18 areas gets its own band and a bar showing how its checks split across fail, warning, pass, info, and not verified. Select an area and you land on its findings. This is the view for spotting which area needs attention first, such as environments or Power Automate, before you read individual findings.
+
+<Screenshot
+  src={scorecard}
+  alt="Scorecard grouped into Foundation, Data and identity, and Build platforms, with a maturity band and percentage on each assessment area card"
+  caption="The scorecard groups areas by section and shows how each one is trending."
+/>
+
+### Agent risk register
+
+This is the Copilot Studio view. Every agent is scored from the signals the script collected: authentication, channels, sharing, tool credentials, autonomy, knowledge sources, and ownership. Signals add up, so the top of the list is where exposure, reach, and the ability to take action meet.
+
+A published agent with no authentication scores 35. Being unauthenticated on an open channel adds 15, sharing with the entire tenant adds 12, and a write-like action running as the maker adds 14. The scores are capped at 100, and the signals are listed beside every row so you can challenge a rating instead of taking it on faith.
+
+<Screenshot
+  src={agents}
+  alt="Agent risk register with counts of critical, high, medium, and low risk agents and a table of pseudonymized agents with authentication, channels, risk score, and the signals behind each score"
+  caption="Each agent's score comes with the signals that produced it."
+/>
+
+### Environment profile
+
+Every environment sits on one line with its type, whether it's managed, its asset counts, its rating, and the flags behind the rating. Select a column heading to re-sort. It's a quick way to see that the default environment holds production-style workloads, or that a developer environment has a published agent with no authentication.
+
+<Screenshot
+  src={environments}
+  alt="Environment profile table listing each environment with type, managed status, asset counts, risk rating, risk score, and flags"
+  caption="The environment profile, sorted by risk."
+/>
+
+### Every finding, with evidence
+
+Each finding shows what the script found, the recommended action, why it matters, and two or three Microsoft Learn references. Findings that look at inventory come with an evidence table, and a source line names the API behind the result. Findings also carry a confidence label so you know how much to trust them: Configuration is read directly from the service, Sample covers part of the tenant, and Heuristic is pattern-based, so verify it before you report it.
+
+<Screenshot
+  src={findingDetail}
+  alt="Expanded finding for unmanaged developer environments showing what was found, the recommended action, why it matters, suggested owner and effort, an evidence table, Microsoft Learn links, and the data source"
+  caption="A finding with its recommended action, the reason, a suggested owner, evidence, and Microsoft Learn links."
+/>
+
+The report also has a usage view that ranks the busiest and the unused apps, flows, agents, and Power Pages sites. The idea is to protect the most-used assets first and retire the ones nobody opens.
+
+## Handing the work off
+
+A report only helps if someone acts on it, so each run also writes files for the hand-off:
+
+- `owner-outreach.csv` has one row per asset owner with their at-risk assets and a recommended action, so you can notify makers. Assets with no usable owner are grouped in a `No owner` row.
+- `workitems-azure-devops.csv` and `workitems-jira.csv` list the open Fail and Warning findings as work items for CSV import, with severity mapped to each tool's priority scale. Pass `-SkipHandoff` if you don't want these three files.
+
+Some gaps are a deliberate decision. A public FAQ agent that doesn't ask users to sign in is the usual example. Record it in an exceptions file (start from `docs/exceptions-template.csv` in the repository) and pass it with `-ExceptionsPath`. A matching Fail or Warning becomes **Accepted**: it leaves the score, Fix these first, and the roadmap, but it stays listed in an Accepted risks section with its reason, owner, and expiry date. An expired row doesn't apply, so the finding opens again on its own.
+
+## Why it's worth running
+
+- **One pass across four data sources.** Admin center settings, Graph, Dataverse, and inventory end up in one report instead of four tabs.
+- **It doesn't hide what it couldn't read.** Not verified means unknown. A permission gap never shows up as a pass.
+- **Every item explains itself.** A Do, a Why, and Microsoft Learn links mean you can hand a finding to an owner without writing the justification yourself.
+- **Optional features stay optional.** Managed Environments coverage, IP firewall, cookie binding, and similar settings come back as Pass when adopted and as a recommendation when not. Whether to adopt them is your decision, and the report doesn't call it a gap.
+- **It repeats.** Pass last month's run with `-BaselinePath` and the report adds a "Since the last run" section with new, resolved, improved, and regressed findings.
+- **It leaves a paper trail.** `findings-register.csv` lists the open gaps with blank Owner and date columns, ready to become a remediation backlog. The other CSVs hold the full agent risk register, environment profile, usage lists, and the evidence behind each finding.
+
+## Limits and handling
+
+The report is a point-in-time read, and some of it is best effort. A few endpoints are in preview, and `api-log.csv` shows which calls worked in your tenant, so check it after the first run. Dataverse reads cover the first 10 environments by default (default, production, then sandbox), and anything from a capped scan is labeled Sample. Raise the cap with `-MaxDataverseEnvironments`.
+
+Some settings have no documented read path yet, so the script doesn't check them. Maker credential options, Customer Lockbox, and the Microsoft Purview integration for Copilot Studio are examples. The README lists each one with where to look in the admin center and a Microsoft Learn link. Sovereign cloud endpoint overrides exist but I haven't tested them.
+
+The output folder contains tenant data: user names, environment names, and agent names. Store and share it like any other tenant export, or run with `-Redact` to produce a copy with consistent pseudonyms. Redaction is best effort. The script scans the output afterward and prints a `Redaction check` line, but free text can still name something it didn't collect, so read the files before you send them. The repository's `.gitignore` excludes `PPCS-Review-*/` so a run doesn't get committed by accident. Tokens stay in memory, secret scans report that a value exists and never the value, and the script contacts only Microsoft endpoints. Tell the tenant owner before you run it, since every call is made as the signed-in admin.
+
+## Where to go next
+
+Run it against a tenant you own and open **Appendix > Data collection health** first. It groups failed calls by cause with a suggested fix, which is the quickest way to find a missing role or consent. Fix those, run again, then work through **Start here** and the roadmap.
+
+The script, the framework, and the full reference for every check are in the [GitHub repository](https://github.com/russrimm/PPAssessmentReporter). If you want background on the endpoints it reads, my post on [the Power Platform API](/blog/power-platform-api-came-a-long-way/) walks through them. For the Managed Environments question that comes up in almost every review, start with [Managed Environments overview](https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-overview) on Microsoft Learn.
