@@ -1,5 +1,6 @@
 import { access, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
+import { gzipSync } from "node:zlib";
 
 const root = process.cwd();
 const dist = path.join(root, "dist");
@@ -586,8 +587,13 @@ if (
 
 const searchIndex = await readFile(path.join(dist, "search.json"), "utf8");
 const searchEntries = JSON.parse(searchIndex);
-if (Buffer.byteLength(searchIndex, "utf8") > 250 * 1_024) {
-  fail("Search index exceeds the 250 KiB payload budget");
+// Visitors download search.json compressed (the host sends it with
+// Content-Encoding), so budget the compressed size, not the raw bytes.
+const searchIndexKiB = gzipSync(searchIndex).length / 1_024;
+if (searchIndexKiB > 200) {
+  fail(
+    `Search index is ${searchIndexKiB.toFixed(0)} KiB gzipped, over the 200 KiB budget`
+  );
 }
 for (const entry of searchEntries) {
   if (typeof entry.url !== "string") {
