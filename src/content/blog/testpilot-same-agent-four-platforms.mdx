@@ -1,0 +1,186 @@
+---
+title: "TestPilot: Test the Same Agent on Four Platforms"
+description: "TestPilot sends one prompt to the same agent on four platforms, checks the answer against the source, and shows time, cost, and model."
+pubDate: 2026-12-03
+tags: ["GitHub Copilot", "Agents", "Copilot Studio", "Microsoft Foundry", "AI"]
+draft: true
+featured: false
+---
+
+import Term from "@/components/Term.astro";
+import Screenshot from "@/components/Screenshot.astro";
+import compareRun from "@/assets/blog/testpilot-same-agent-four-platforms/compare-same-question.webp";
+
+On November 10, I asked four agents the same question: how many magnitude 2 or
+larger earthquakes happened in the Permian Basin in the last 30 days? The
+U.S. Geological Survey ("USGS") counted 157. Two agents answered 157. One
+answered 23. The fourth declined to give a number instead of guessing.
+
+Same question, same minute, four platforms. I wanted to know why the answers
+differed, how long each took, what each cost, and which model was behind each
+one. Four browser tabs and a stopwatch can't tell you that, so I built an app
+that asks all four at once. It's called TestPilot.
+
+This post covers what TestPilot does and why I built it. How it got built, with
+GitHub Copilot and without me writing the code, is in
+[Rip the Band-Aid Off: Build Anything by Just Asking](/blog/rip-the-band-aid-off-github-copilot-agent/).
+
+*Verified against Microsoft Learn on 2026-11-30. The results below come from my
+own runs on November 10. They're a small sample, and these products change
+quickly.*
+
+## Why I built it
+
+I wanted to quickly test and validate agents running identical prompts across
+different agent platforms, and to try different models in one application.
+
+Doing that by hand is slow and easy to get wrong. Each platform has its own
+place to chat, its own view of what the agent did, its own meter for cost, and
+its own way to change the model. You retype the question minutes apart, keep
+notes in a separate file, and by the time you compare answers the live data has
+moved.
+
+Two smaller reasons sat behind it. I wanted to learn the GitHub Copilot
+<Term def="A toolkit of ready-made building blocks that lets your own program use someone else's service.">Software Development Kit ("SDK")</Term>
+by building something real with it, and I wanted to find out whether I could get
+the whole app by describing it in plain English. My first prompt asked for an app
+that demonstrates agents common across industries, plus some in oil and gas and
+energy. That became the six agents below.
+
+## What TestPilot does
+
+TestPilot is a web app with six specialist
+<Term def="An AI that does things instead of only answering questions: it looks things up, runs programs, and checks its own work.">agents</Term>
+and a coordinator. Each specialist answers from live public data, with no made-up
+numbers:
+
+| Agent | Answers questions about | Live data from |
+| --- | --- | --- |
+| GitHub Issue Triage | Issues in a public repository | GitHub |
+| Zero-Day Triage | Which software vulnerabilities to patch first | Four public security feeds, including the Microsoft Security Response Center and the National Vulnerability Database |
+| Field Operations Weather Advisor | Weather alerts and go or no-go flags for field sites | National Weather Service and Open-Meteo |
+| Induced Seismicity Monitor | Earthquake activity in U.S. oil and gas basins | USGS |
+| Grid & Market Analyst | Real-time power prices and load in New York | New York Independent System Operator |
+| Renewable Output Forecaster | Indicative solar and wind output | Open-Meteo |
+
+The coordinator, Mission Control, hands one question to several specialists at
+once and merges their answers into one brief. It runs only on the Copilot SDK, so
+it isn't part of the comparison.
+
+What makes TestPilot a testing tool is that every specialist is deployed on four
+platforms, each as its own separate agent. A
+<Term def="The software around an AI model that decides when to call the model, which tools to use, and what to do with the results.">harness</Term>
+is the software around an artificial intelligence ("AI") model that decides when
+to call it and which
+<Term def="A small program an agent can run to do one job, like fetching the latest earthquakes.">tools</Term>
+to use. Each platform brings its own:
+
+| Platform | Where it runs | How it reaches live data |
+| --- | --- | --- |
+| Copilot SDK agent | Inside TestPilot, on the same engine that runs GitHub Copilot | Its own tools |
+| Copilot Studio, standard harness | Microsoft Copilot Studio | The same tools, through a hosted tool server |
+| Copilot Studio, Microsoft Copilot harness | Microsoft Copilot Studio | The same tools, through a hosted tool server |
+| Microsoft Foundry prompt agent on the Copilot harness (preview) | Microsoft Foundry | Calls the public sources itself |
+
+That tool server speaks
+<Term def="A shared standard that lets AI tools connect to outside systems and data, so each tool doesn't need its own custom plug.">Model Context Protocol ("MCP")</Term>,
+so both Copilot Studio agents can call the same tools the SDK agents use. The
+Foundry agents skip the server and use the harness's web and shell tools to call
+the public sources directly. See
+[Harnesses in Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/harnesses-overview)
+for how the Copilot Studio harnesses differ, and
+[What are prompt agents?](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+before you plan around the Foundry harness, which is in preview.
+
+TestPilot lives in a private
+<Term def="A project's folder plus the saved history of every change made to it.">repository</Term>,
+so I'm not linking it. This post shows what it does rather than how it's wired.
+
+## One question, four answers
+
+The Compare tab is the reason TestPilot exists. Pick an agent and it shows the
+original question plus two follow-ups written for that agent. You can edit any of
+them. Ask one question or all three, and the same text goes to every platform at
+the same moment.
+
+Each answer comes back with its time, the tool steps the platform reports, and a
+cost labeled by how I got the number: measured, calculated, estimated, or
+unknown. For the seismicity, zero-day, and weather agents, TestPilot also
+fetches the public source itself and scores the original question: correct,
+wrong, or declined to guess. Those checks are simple text matching, not a judge
+model, so treat a verdict as a reason to read the answer. The follow-up questions
+and any prompt you edit aren't scored.
+
+<Screenshot
+  src={compareRun}
+  alt="TestPilot's Compare tab, then still named Bropilot, with one Permian Basin earthquake question answered by four agents side by side. The Copilot SDK and Microsoft Foundry agents are marked Correct with 157 earthquakes, the standard harness agent is marked Wrong with 23, and the Microsoft Copilot harness agent is marked Declined to guess. A scorecard below lists time and cost for each."
+  caption="An early Compare run, from before I renamed the project, so the header still says Bropilot. USGS counted 157. At this point neither Copilot Studio agent had tools to query the source yet. The tab now also offers the two follow-up questions."
+/>
+
+## Trying another model without leaving the app
+
+Every agent card shows which model it uses and how TestPilot knows. Foundry names
+the model that served each response, so that label reads confirmed. Copilot
+Studio doesn't return the model name in its responses, so those cards read
+configured, meaning the value stored on the agent. Asking an agent which model
+it is doesn't settle it either: the standard agent, configured as GPT-5 Chat,
+answered "GPT-4."
+
+To switch, open **Change model** on any agent and choose from that platform's
+live list of models. Then review the change and apply it. For the SDK agents,
+TestPilot saves a default for that agent. For Copilot Studio and Foundry, it
+changes the live agent, reads the setting back, and reports success only if the
+stored value matches. Cloud changes affect everyone who uses that agent, which is
+why the review step comes first.
+
+This matters because a platform comparison is partly a model comparison. When I
+added the model labels, the Seismicity agent on the Microsoft Copilot harness
+was running a different Claude model than its five siblings, so its results
+weren't like for like. TestPilot now flags any agent whose model differs from
+the others on its platform.
+
+## Keeping the comparison honest
+
+- **Live data only.** TestPilot's docs include a screenshot of each agent's tool
+  calls and answer next to the original public source, captured at the same
+  moment.
+- **Labeled costs.** SDK costs are measured in GitHub AI credits. Foundry costs
+  are calculated from reported tokens at the published list price. Standard
+  harness costs are estimated from the rate card. Microsoft Copilot harness
+  costs show as unknown, because the platform doesn't report usage per turn.
+- **A Monitoring tab.** It shows health, success rate, speed, tool errors,
+  tokens, and AI credits for every agent, plus a health check on each public
+  data source.
+
+## What it has shown so far
+
+On November 10, I ran three questions with an independent check, three times
+each, on all four platforms. After I gave both Copilot Studio agents the same
+tools as the SDK agents, all 36 answers across the four platforms checked out.
+Earlier runs that day had one Foundry answer marked wrong and one marked partial,
+so "right most of the time" is the fair reading. Before the Copilot Studio agents
+had tools, the standard agent searched the web and missed, and the Microsoft
+Copilot harness agent declined rather than invent a number. What decided accuracy
+was whether the agent could reach the source, not which platform it ran on.
+
+Median times ran about 6 to 8 seconds on the SDK and the standard harness, 11 to
+15 on the Microsoft Copilot harness, and 10 to 17.5 on Foundry. A turn on the SDK
+or Foundry cost between about half a cent and three cents.
+
+That's nine questions per platform, scored by text matching, on platforms that
+ran different models. Read it as a pattern worth testing, not a ranking. The cost
+figures need the same care, because three different meters are in play. Copilot
+Studio's Microsoft Copilot harness bills in Copilot Credits, so check the
+[billing overview](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/billing-credit-overview)
+and your Power Platform admin center before you scale anything. I go deeper in
+[Estimating Copilot Studio Agent Costs](/blog/estimating-copilot-studio-agent-costs/)
+and
+[Managing GitHub Copilot Credit Consumption](/blog/managing-github-copilot-credit-consumption/).
+
+## Your next step
+
+If you're weighing agent platforms, build the smallest version of this test. Pick
+one agent and one question whose answer you can check against a public source,
+then ask it on every platform at the same moment. Write down the time, the tool
+steps, and the cost, with a note on how you got each number. That will tell you
+more than a feature table will.
