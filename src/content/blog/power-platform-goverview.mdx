@@ -76,7 +76,9 @@ The top of the report is an executive summary: an overall maturity band (At risk
 
 Every screenshot in this post comes from that one run. I used `-Redact`, so environments show up as Environment 001, agents as Agent 017, and accounts as user001@redacted.example. The counts, ratings, and rankings are the real ones. Owner names that appear are my own demo account.
 
-The score is points divided by twice the number of scored checks, where Pass is 2, Warning is 1, and Fail is 0. Info and Not verified results aren't scored. A Critical gap holds an area, or the whole tenant, at Developing until it's fixed. And if 25 percent or more of the checks couldn't be verified, the rating is marked Provisional so nobody reads a thin data set as a clean result.
+My demo tenant landed at Developing, 55 percent, with 5 Critical and 6 High gaps open. Two published agents had no authentication, 16 agents ran tool actions with their maker's connection, and one developer environment was still unmanaged with Microsoft's 15 December 2026 deadline getting close.
+
+The score is points divided by twice the number of scored checks, where Pass is 2, Warning is 1, and Fail is 0. Info and Not verified results aren't scored. A Critical gap holds an area, or the whole tenant, at Developing until it's fixed. If 25 percent or more of the checks couldn't be verified, the rating is marked Provisional, so nobody reads a thin data set as a clean result.
 
 ### Start here
 
@@ -96,8 +98,8 @@ The same items are also placed on a 30/60/90-day roadmap: Contain, Standardize, 
 
 <Screenshot
   src={roadmap}
-  alt="Suggested 30, 60, and 90 day roadmap with four columns: Contain, Standardize, Automate and measure, and Optimize,   each listing findings with status badges, a suggested owner role, and an effort level"
-    caption="The roadmap turns open findings into a sequence, with a suggested owner and effort on each item."
+  alt="Suggested 30, 60, and 90 day roadmap with four columns: Contain, Standardize, Automate and measure, and Optimize, each listing findings with status badges, a suggested owner role, and an effort level"
+  caption="The roadmap turns open findings into a sequence, with a suggested owner and effort on each item."
 />
 
 ### Scorecard by area
@@ -146,21 +148,21 @@ The report also has a usage view that ranks the busiest and the unused apps, flo
 
 ## Handing the work off
 
-A report only helps if someone acts on it, so each run also writes files for the hand-off:
+A report doesn't fix anything until someone acts on it, so each run also writes files for the hand-off:
 
 - `owner-outreach.csv` has one row per asset owner with their at-risk assets and a recommended action, so you can notify makers. Assets with no usable owner are grouped in a `No owner` row.
 - `workitems-azure-devops.csv` and `workitems-jira.csv` list the open Fail and Warning findings as work items for CSV import, with severity mapped to each tool's priority scale. Pass `-SkipHandoff` if you don't want these three files.
 
 Some gaps are a deliberate decision. A public FAQ agent that doesn't ask users to sign in is the usual example. Record it in an exceptions file (start from `docs/exceptions-template.csv` in the repository) and pass it with `-ExceptionsPath`. A matching Fail or Warning becomes **Accepted**: it leaves the score, Fix these first, and the roadmap, but it stays listed in an Accepted risks section with its reason, owner, and expiry date. An expired row doesn't apply, so the finding opens again on its own.
 
-## Why it's worth running
+## Why I run it
 
-- **One pass across four data sources.** Admin center settings, Graph, Dataverse, and inventory end up in one report instead of four tabs.
-- **It doesn't hide what it couldn't read.** Not verified means unknown. A permission gap never shows up as a pass.
-- **Every item explains itself.** A Do, a Why, and Microsoft Learn links mean you can hand a finding to an owner without writing the justification yourself.
-- **Optional features stay optional.** Managed Environments coverage, IP firewall, cookie binding, and similar settings come back as Pass when adopted and as a recommendation when not. Whether to adopt them is your decision, and the report doesn't call it a gap.
-- **It repeats.** Pass last month's run with `-BaselinePath` and the report adds a "Since the last run" section with new, resolved, improved, and regressed findings.
-- **It leaves a paper trail.** `findings-register.csv` lists the open gaps with blank Owner and date columns, ready to become a remediation backlog. The other CSVs hold the full agent risk register, environment profile, usage lists, and the evidence behind each finding.
+- Admin center settings, Graph, Dataverse, and inventory end up in one report instead of four tabs.
+- Not verified means unknown. A permission gap never shows up as a pass, which is the mistake I most wanted to avoid.
+- Each finding carries a Do, a Why, and Microsoft Learn links, so you can hand it to an owner without writing the justification yourself.
+- Optional features stay optional. Managed Environments coverage, IP firewall, cookie binding, and similar settings come back as Pass when adopted and as a recommendation when not. Whether to adopt them is your call, and the report doesn't call it a gap.
+- Pass last month's run with `-BaselinePath` and the report adds a "Since the last run" section with new, resolved, improved, and regressed findings.
+- `findings-register.csv` lists the open gaps with blank Owner and date columns, ready to become a remediation backlog. The other CSVs hold the full agent risk register, environment profile, usage lists, and the evidence behind each finding.
 
 ## Limits and handling
 
