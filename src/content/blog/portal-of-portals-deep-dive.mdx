@@ -4,7 +4,7 @@ heroImage: ../../assets/blog/portal-of-portals-deep-dive.webp
 heroAlt: "Dark architecture diagram showing Portal 360 routing Microsoft Entra ID, Intune, Azure, and Power Platform through a Next.js gateway and least-privilege policy engine."
 description: "A tour of Portal 360°: multi-tenant admin, config drift, CVE tracking, and the BFF-secured Next.js architecture behind one Microsoft cloud console."
 pubDate: 2026-07-15
-updatedDate: 2026-08-01
+updatedDate: 2026-11-29
 tags: ["Azure", "Intune", "Power Platform", "Microsoft Graph", "Security"]
 featured: false
 draft: false
@@ -14,7 +14,6 @@ import Explain from "@/components/Explain.astro";
 import Screenshot from "@/components/Screenshot.astro";
 import dashboard from "@/assets/projects/portal-of-portals/dashboard.png";
 import appInsightsAi from "@/assets/projects/portal-of-portals/app-insights-ai-analysis.png";
-import entraUsers from "@/assets/projects/portal-of-portals/entra-users.png";
 import riskySps from "@/assets/projects/portal-of-portals/risky-service-principals.png";
 import azureResources from "@/assets/projects/portal-of-portals/azure-resources.png";
 import vmAiDiagnostics from "@/assets/projects/portal-of-portals/vm-ai-diagnostics.png";
@@ -168,23 +167,8 @@ the user's behalf.
   Graph and ARM, that's not optional.
 </Explain>
 
-The stack is Next.js 16, React 19, TypeScript 5, Tailwind 4, and NextAuth
-(Auth.js) v5. A few of those are on the bleeding edge: NextAuth v5 is still in
-beta as I write this, so I pin versions and re-verify behavior when I bump them.
-
-Every API route starts the same way: verify the session, or reject the request.
-There's a small helper for it, and the rule is absolute: an API route with no
-auth check is a bug, and there's tooling in the repo whose only job is to find
-routes missing that check.
-
-```typescript
-export async function GET(request: NextRequest) {
-  const session = await verifyAuth()
-  if (!session) return UNAUTHORIZED_RESPONSE()
-
-  // ...protected logic, using a delegated token acquired server-side
-}
-```
+It's a Next.js app with Entra ID sign-in, and the rule is simple: every server
+route verifies the caller's session before it does anything else.
 
 ## Authentication and least-privilege scopes
 
@@ -194,12 +178,6 @@ a user triggers. That means the app acts *as the signed-in admin*, inside their
 permissions, so RBAC and Conditional Access still apply, and the audit trail
 shows a person, not a faceless service principal.
 
-<Screenshot
-  src={entraUsers}
-  alt="Portal 360 tenant-wide user list with search, status badges, and quick actions to create users and invite guests"
-  caption="A read-heavy page like the tenant user list asks only for Graph User.Read.All — the delegated token means it sees exactly what the signed-in admin is allowed to see."
-/>
-
 <Explain title="Delegated (OBO) vs. app-only — why it matters">
   App-only tokens carry the application's permissions regardless of who's driving.
   Powerful, and easy to over-grant. Delegated on-behalf-of tokens carry the
@@ -208,23 +186,12 @@ shows a person, not a faceless service principal.
   console, delegated-by-default is the safer posture.
 </Explain>
 
-Scopes are centralized in one file so nothing gets sloppy. Reads ask for read
-scopes; writes name the specific write scope so it surfaces in incremental-consent
-prompts. A sampling of what's registered:
-
-- Graph reads: `User.Read.All`, `Directory.Read.All`, `Group.Read.All`,
-  `AuditLog.Read.All`, `Reports.Read.All`, `Device.Read.All`
-- Graph writes: `User.ReadWrite.All`, `Group.ReadWrite.All`,
-  `RoleManagement.ReadWrite.Directory`,
-  `DeviceManagementManagedDevices.ReadWrite.All`
-- Azure Resource Manager: `https://management.azure.com/user_impersonation`
-- Exchange Online: `https://outlook.office365.com/EWS.AccessAsUser.All`
-- Power Platform: `https://api.bap.microsoft.com/.default`,
-  `https://service.powerapps.com/.default`
-- Microsoft Fabric: `https://api.fabric.microsoft.com/.default`
-
-Keeping the scope map in one place makes over-permissioning a review problem
-instead of an accident scattered across hundreds of files.
+Permissions are requested per page, and each page asks for the least it needs.
+A page that only reads users asks for a read scope like `User.Read.All`; a page
+that changes something names the specific write scope, so it shows up in
+incremental-consent prompts instead of being granted up front. All of the
+scopes are declared in one place, which makes over-permissioning a review
+problem instead of an accident scattered across hundreds of files.
 
 ## The pages I'd actually demo
 
@@ -242,10 +209,9 @@ never got the policy you thought you'd rolled out everywhere.
 The auth model splits deliberately. Your home tenant stays delegated, the same
 on-behalf-of flow the rest of the portal uses. Secondary tenants are app-only,
 through a single multi-tenant Entra app that each customer admin-consents once.
-The tenant registry is a file on the server that stores the Key Vault *secret
-name*, never the secret itself; the plaintext is fetched server-side with
-`DefaultAzureCredential`. Per-tenant portal roles override the global ones, and
-every role change appends to an audit log.
+Tenant secrets live in Azure Key Vault and are fetched server-side; the registry
+only stores a reference, never the secret. Per-tenant portal roles override the
+global ones, and every role change is written to an audit log.
 
 <Explain title="Why app-only for secondary tenants is the risky part">
   Application permissions are tenant-wide and identical in every tenant that
@@ -401,12 +367,10 @@ lives outside the agent.
 
 Unified Audit Log queries fall over at scale. Portal 360° reads audit records,
 Copilot usage, and Microsoft 365 usage from a Fabric lakehouse populated by
-[Microsoft PAX](https://github.com/microsoft/PAX), over the lakehouse's SQL
-analytics endpoint. The portal is a read-only consumer, with no PAX runtime
-inside it. Every query runs under the signed-in admin's identity via
-on-behalf-of, and only `SELECT`/`WITH` statements against a server-side table
-allowlist are permitted. That last part matters when you're handing a UI a SQL
-connection.
+[Microsoft PAX](https://github.com/microsoft/PAX). The portal is a read-only
+consumer, every query runs under the signed-in admin's identity, and only
+read-only queries against an approved set of tables are allowed. That last part
+matters when you're handing a UI a SQL connection.
 
 ### A briefer that reads the console for you
 
@@ -452,7 +416,7 @@ Intune `managedDevices` to estimate exposure. It works with zero extra licensing
 and the UI is honest that the "devices missing update" count is a deliberate
 undercount. For tenants with Defender for Endpoint Plan 2, an opt-in backend
 swaps in Defender's vulnerability assessment for authoritative per-CVE machine
-counts. Same page, different data source behind an env flag, and the report tells
+counts. Same page, different data source behind a setting, and the report tells
 you which one you're looking at.
 
 <Screenshot
@@ -479,17 +443,13 @@ Auth checks are the floor, not the ceiling. A few other layers matter:
 - RBAC on top of Entra. Beyond "are you signed in," routes can check role and
   permission, so the app can gate sensitive actions even further than the tenant
   would.
-- CSRF protection on state-changing requests. Portal 360° validates the
-  request origin and compares a CSRF token using a constant-time comparison, so
-  a malicious site can't ride a logged-in admin's session to POST something nasty.
-- Distributed rate limiting. A Redis-backed sliding-window limiter enforces
-  per-user, per-route limits with separate, stricter budgets for writes than
-  reads, and tighter limits for unauthenticated callers. It falls back to
-  in-memory only for local dev; production runs on Redis (authenticated with
-  Entra ID) so limits hold across replicas.
-- Server-side token storage. Tokens live in a server-side store, never in the
-  browser, and the Redis connection itself uses Entra ID auth rather than a
-  connection-string secret where possible.
+- CSRF protection on state-changing requests, so a malicious site can't ride a
+  logged-in admin's session to POST something nasty.
+- Rate limiting. Per-user, per-route limits with stricter budgets for writes than
+  reads, shared across replicas in production so they hold under load.
+- Server-side token storage. Tokens live on the server, never in the browser, and
+  the supporting services use Entra ID authentication rather than shared secrets
+  where possible.
 
 None of these are exotic. They're the unglamorous OWASP-adjacent basics that a
 tool with this much reach absolutely has to get right.
@@ -505,11 +465,9 @@ opens a pull request whenever it spots a change. New tenant-settings attributes
 even get stub entries with Microsoft Learn links attached. I review the PR
 instead of manually chasing a moving target.
 
-There's also a full interactive API reference baked in. Any authenticated user can
-hit an OpenAPI schema, Swagger UI, and ReDoc. Swagger's "Try it out" reuses the
-current session cookie and forwards the CSRF token automatically, so it works
-against a running instance with no manual token juggling. That's a nice payoff of
-the BFF design.
+There's also a full interactive API reference baked in, available to any
+authenticated user, so you can try the endpoints against a running instance
+without any manual token juggling. That's a nice payoff of the BFF design.
 
 ## Where it stands, honestly
 
