@@ -2,9 +2,8 @@
 title: "InfiniAIBook: A Self-Hosted AI Research Notebook"
 heroImage: ../../assets/blog/open-notebook-self-hosted-research-notebook.webp
 heroAlt: "Editorial illustration representing Self-Hosted AI Research Notebook."
-description: "A field guide to InfiniAIBook, the AI research notebook you host yourself: cited chat, live voice discussions, Studio formats, videos, and Azure deployment."
-pubDate: 2026-09-24
-updatedDate: 2026-10-23
+description: "A field guide to InfiniAIBook, the self-hosted AI research notebook: cited chat, Microsoft Learn sources, Studio formats, video clips, and Azure deployment."
+pubDate: 2026-11-30
 tags: ["AI", "Open Source", "Azure", "Security"]
 featured: false
 draft: false
@@ -35,6 +34,7 @@ import trainingCaptions from "@/assets/blog/open-notebook-self-hosted-research-n
 import searchAsk from "@/assets/blog/open-notebook-self-hosted-research-notebook/search-ask.png";
 import transformations from "@/assets/blog/open-notebook-self-hosted-research-notebook/transformations.png";
 import flashcards from "@/assets/blog/open-notebook-self-hosted-research-notebook/flashcards.png";
+import hudFrames from "@/assets/blog/open-notebook-self-hosted-research-notebook/high-tech-training-frames.jpg";
 
 The "drop in your sources and talk to them" workflow is one of the most useful
 things AI has given researchers. Upload a stack of PDFs, a couple of web
@@ -57,14 +57,14 @@ Studio format, how to run it locally or in Azure, and the security settings to
 change before anyone else can reach it.
 
 <Explain title="Last verified">
-  Updated October 23, 2026, against the InfiniAIBook repository at that date.
+  Updated November 30, 2026, against the InfiniAIBook repository at that date.
   Menu labels and provider lists may have moved by the time you read this, and
   the project README and docs are the source of truth for configuration.
 </Explain>
 
 ## InfiniAIBook at a glance
 
-- **Stack:** A Next.js and TypeScript app with a SQLite database. There's no
+- **Stack:** A Next.js 16 and TypeScript app with a SQLite database. There's no
   separate database server to run.
 - **Runs as:** A Node.js app on your machine (Node 22.13 or later), a single
   Docker container, or an Azure Container App. The web UI opens at
@@ -97,11 +97,19 @@ If you need the same document in two projects, the **From other notebooks**
 option copies it in with its text, summary, and embeddings, so nothing is
 fetched or processed again.
 
-The workspace is built to stay out of your way. The Sources and Studio panels
-can be pinned beside the chat or collapsed to a slim rail, a first-run guided
-tour shows where everything is (replayable from **Help**), and there's a light
-theme next to the dark one. If your system asks for reduced motion, the app
-fades instead of sliding.
+The workspace is built to stay out of your way. Sources starts collapsed and can
+be pinned beside the chat. A three-step guide in the chat panel (add sources,
+choose sources, open Studio) moves forward on its own as you go. There's a light
+theme next to the dark one, the app fades instead of sliding if your system asks
+for reduced motion, and a narrow screen gets a compact header with a **More**
+menu.
+
+Three things make a notebook quicker to drive. **Ctrl+K** (**Cmd+K** on a Mac)
+opens a command palette that searches notebook actions, every Studio format,
+each source, and the keyboard shortcuts. **?** lists those shortcuts. And on an
+empty home page, **Or try a sample notebook** creates one with three short
+sources about InfiniAIBook itself, so you can ask a question and open a citation
+in a minute. The home page also sorts, searches, and renames notebooks.
 
 ## Getting content in
 
@@ -121,10 +129,10 @@ the rest show as "Queued," so you can keep adding while earlier items finish.
 
 Here's what it accepts:
 
-- **Documents:** PDF, Word, PowerPoint, text, Markdown, CSV, JSON, and HTML,
-  up to 50 MB each. PowerPoint decks are read slide by slide, including speaker
-  notes. A deck over the limit is read in your browser and only its text is
-  uploaded.
+- **Documents:** PDF, Word, PowerPoint, EPUB, text, Markdown, CSV, JSON, and
+  HTML, up to 50 MB each. PowerPoint decks are read slide by slide, including
+  speaker notes. A deck over the limit is read in your browser and only its text
+  is uploaded.
 - **ZIP archives:** Every supported file inside becomes its own source, titled
   with its path in the archive. Nested archives are opened, with caps on file
   count and expanded size.
@@ -132,16 +140,54 @@ Here's what it accepts:
   other source.
 - **Audio and video:** MP3, M4A, WAV, OGG, FLAC, WebM, and MP4 files up to
   25 MB, transcribed once a transcription model is configured.
-- **Web content:** Article URLs, YouTube links, and RSS or Atom feeds.
+- **Web content:** Article URLs, YouTube links, RSS or Atom feeds, and Google
+  Docs, Sheets, or Slides links shared with "Anyone with the link." The app never
+  signs in to Google, so private documents can't be read.
+- **Microsoft Learn:** Full documentation pages, imported from a dedicated
+  search (more on that below).
 - **Pasted text:** Available immediately, with no processing wait.
+
+You can drop files anywhere on the notebook, and a failed source offers
+**Retry** so you don't start over. YouTube transcripts come through the Gemini
+API, so set a `GEMINI_API_KEY` for reliable results. Without one, the app may
+import only the video description, and you can paste a transcript instead.
 
 Two features help when you don't have the material in hand yet. **Search web**
 takes a topic, expands it into a few queries, and lets you pick from the
 results (pages likely to block an automated fetch are flagged first). The
 built-in browser lets you read a page and keep what's useful.
 
-Paywalled pages and password-protected files can't be extracted. Save the
-content another way and upload it as a file or pasted text.
+Paywalled pages and password-protected files can't be extracted, and neither can
+scanned PDFs: the app doesn't run optical character recognition, and the message
+suggests a searchable PDF or photos of the pages as images instead. For anything
+blocked, save the content another way and upload it as a file or pasted text.
+
+### Microsoft Learn pages, imported or live
+
+A lot of my own research is Microsoft documentation, so it gets its own entry
+point. **Sources → Microsoft Learn** searches the official documentation and
+lists pages grouped by type, with a filter box and **Load more results** for
+broad topics. Tick pages and choose **Add sources**: the app fetches each page's
+full text and queues it like any link. No API key is needed, only outbound HTTPS
+to `learn.microsoft.com`.
+
+The same dialog has a per-notebook switch, **Use live Microsoft Learn in chat**,
+off by default. When it's on, each question also searches Learn for fresh
+passages alongside the sources you ticked. A citation to a live passage opens
+the excerpt saved with the answer and links to the original page, so it stays
+checkable after the page changes. Live results don't become sources and aren't
+used by Studio, live discussions, or library-wide Search, so import a page when
+you want those to see it.
+
+### Keeping a long source list organized
+
+Notebooks with dozens of sources need some structure. The pencil on a row
+renames a source, and a filter box appears at six sources. **Tags** work like
+folders: give related sources the same tag ("Interviews," "2024 filings"), click
+a tag to show that group, then **Only these** ticks exactly them for chat and
+Studio. The **Manage** bar tags, untags, or deletes every source that's ticked
+and showing, with one **Undo**. Filters only hide rows and never change what's
+ticked.
 
 ### Structure explorer
 
@@ -170,6 +216,8 @@ model switches on a feature:
 - **Transcription** for audio and video sources.
 - **Realtime voice** for live discussions.
 - **Azure AI Speech** for every spoken format.
+- **Video** for generated video clips: Google Gemini (the provider the docs
+  recommend) or any OpenAI-compatible Videos API.
 
 You can mix providers. Anthropic offers chat models only, so you'd pair it with
 a separate embedding provider. If you're on Azure, the app can sign in with
@@ -185,8 +233,9 @@ A few details worth knowing:
 - A separate **Studio script model** can write scripts and scene plans, with
   chat reserved for everyday questions.
 - Cloud providers get a **daily spending ceiling** of $25 by default, estimated
-  across chat, image, speech, and discussion calls. You can raise it or turn it
-  off.
+  across chat, image, speech, discussion, video, and image-description calls.
+  Only an explicit `0` turns it off, and a value that isn't a number falls back
+  to the default instead of silently removing the limit.
 - A local model on a CPU is slow. On a GPU or Apple Silicon it's far quicker,
   but "no key needed" and "fast" aren't the same thing.
 
@@ -204,6 +253,12 @@ never sent to the model, so a confidential document can sit in the same
 notebook as your public research. You can keep several chat sessions per
 notebook, so an unrelated question isn't colored by an old thread, and save any
 answer as a note.
+
+Each message has a few actions. **Copy** gives you Markdown with a **Sources**
+list, **Regenerate** re-asks the latest question and keeps the old answer if the
+new one fails, and **Edit** on your own message re-asks it after a confirmation.
+Cited answers offer follow-up question buttons, at the cost of one small extra
+model call. The magnifying-glass button finds text in the current chat.
 
 <Screenshot
   src={workspace}
@@ -269,7 +324,8 @@ used for the call itself.
 The screen helper isn't about your sources at all. You share an app window,
 type what you're trying to do, and a vision model coaches you one step at a
 time. A numbered box on a snapshot of your screen shows where to click, and the
-step text names the control too, since the box is approximate.
+step text names the control too, since the box is approximate. The helper opens
+in a workspace that fills the browser window.
 
 With **Auto-watch** on, the helper notices when you've taken a step and the
 screen has settled, then suggests the next one without being asked. It can
@@ -277,24 +333,39 @@ read steps aloud, and inside a notebook you can save a session as a note.
 
 ## Studio: turn sources into finished pieces
 
-The **Studio** panel turns the sources you've selected into fourteen formats.
-**Create** lists the generators, and **Library** holds everything already made
-in the notebook. A **focus box** at the top steers every generator, so one
-notebook can produce a video about the budget and another about the volunteer
-schedule. Every output is built only from your sources and carries citations.
+The **Studio** panel turns the sources you've selected into fifteen formats.
+**Create** lists the generators, grouped by what you want to do, and **Library**
+holds everything already made in the notebook. A **focus box** at the top steers
+every generator, so one notebook can produce a video about the budget and
+another about the volunteer schedule. Every output is built only from your
+sources and carries citations.
 
-| Group             | Formats                                                                   |
-| ----------------- | ------------------------------------------------------------------------- |
-| Documents         | Report, briefing, study guide, FAQ, timeline, and PowerPoint deck         |
-| Visuals           | Infographic and mind map                                                  |
-| Study             | Quiz and flashcards                                                       |
-| Audio and video   | Audio overview, whiteboard video, motion explainer, and training video    |
+| Group | Formats |
+| --- | --- |
+| Documents | Report, briefing, study guide, FAQ, timeline, and PowerPoint deck |
+| Visuals | Infographic and mind map |
+| Study | Quiz and flashcards |
+| Audio and video | Audio overview, whiteboard video, motion explainer, training video, and video clip |
 
 The written formats take a **Length** option, and the quiz and flashcards add a
 difficulty level. The video formats take a length too, either a preset or a
 custom number of scenes. Everything exports: Markdown for text, PPTX for decks,
 MP3 for audio, MP4 for video, PNG for mind maps and infographics, and a CSV
 that Anki and Quizlet accept for flashcards.
+
+A few things apply to every format:
+
+- **Find things.** **Filter formats** narrows the Create list as you type, and a
+  long Library gets its own filter and sort.
+- **Regenerate with changes.** **Regenerate…** redoes most written formats, the
+  mind map, quiz, flashcards, deck, and infographic with new options. You keep
+  the original or replace it, and a replacement only deletes the original after
+  the new version is saved.
+- **Watch the work.** A **Generation status** window follows each job's current
+  stage, and closing it doesn't cancel anything.
+- **Know the cost first.** Before a long generation, the app shows an estimated
+  cost, asks you to confirm anything over $1, and lets you **Cancel** a running
+  job.
 
 ### Documents, decks, and study aids
 
@@ -360,6 +431,9 @@ Each one also has:
 - A **watermark** on the three video formats: text or an image, in any of nine
   positions, with size and opacity settings.
 
+Motion explainers and training videos can also open and close with an optional
+intro and outro clip, which I cover under Video clips below.
+
 ### Audio overviews
 
 An audio overview turns a notebook into a spoken conversation, which is handy
@@ -378,7 +452,8 @@ your image model as a single picture. A style gallery shows every style rendered
 on the same sample notebook, so you can compare them before you spend a
 generation, and **Suggest styles for my sources** proposes three that fit your
 material. You can also pick the shape (landscape, portrait, or square), the
-level of detail, and describe what you want in a sentence or two.
+level of detail, an exact title if you don't want the model to write one, and
+describe what you want in a sentence or two.
 
 <Screenshot
   src={infographicSketch}
@@ -435,7 +510,8 @@ The image model draws the backgrounds, the character, and the props. The motion
 itself comes from the renderer, not an AI model, which keeps the timing
 predictable. Under **Options → Customize** you can change the length, tone,
 audience, illustration style, colors, recurring character, closing call to
-action, resolution (720p or 1080p), and how much the character moves.
+action, resolution (720p or 1080p), and how much the character moves. One of the
+illustration styles is a high-tech HUD look, covered below.
 
 <Video
   src={motionVideo}
@@ -482,6 +558,13 @@ the composed video in your browser and costs almost nothing, so you can fix
 problems before any avatar time is billed. If you change only visuals, design,
 or music, **Recompose video** doesn't render the presenter again.
 
+Two more controls decide how busy the result feels. **Design → Animation**
+offers None, Light (transitions only), and Full, with a toggle for each effect,
+and changing only animation recomposes the video without rendering the presenter
+again. A visual can also be a short generated video clip, but only when you ask
+for one (more on that below). While a video renders, the card shows each stage's
+progress, and a failed render says why.
+
 <Screenshot
   src={trainingEditor}
   alt="Finished training video with a presenter in a black t-shirt above the editable transcript, with presenter, voice, and background pickers and a Render again button."
@@ -518,6 +601,52 @@ A few facts to plan around:
 - The browser only receives a short-lived Speech token. Your keys and Entra
   token stay on the server.
 
+### The high-tech look
+
+Motion explainers and training videos can also render in a high-tech heads-up
+display ("HUD") style: a dark stage, neon corner brackets, and headlines that
+decode letter by letter. Choose **High-tech HUD** under **Look**. It changes the
+frame around the same plan, narration, and timeline, not your script.
+
+<Screenshot
+  src={hudFrames}
+  alt="Four frames from a training video in the high-tech look: a title card with a typed subline, a presenter placeholder with a lower-third name tag and caption, a visual inside a neon bracket frame, and a large section number card."
+  caption="Frames from a renderer check for the high-tech look. The pictures and presenter are placeholders, so this shows the style, not a finished video."
+/>
+
+[HyperFrames](https://github.com/heygen-com/hyperframes) composes the look,
+drawing each frame in a Chrome browser running without a window. It's opt-in for
+the standard look (`TRAINING_RENDERER=hyperframes` or
+`MOTION_RENDERER=hyperframes`) and automatic for the HUD look when it can start.
+It needs ffmpeg on your `PATH`, Chrome (downloaded on first use), and network
+access the first time so `npx` can fetch it. The Docker image doesn't include
+these, so there the app falls back to the Python renderer and the video's note
+says the effects were skipped.
+
+### Video clips
+
+The newest Studio format is **Video clip**: short AI-generated clips for use as
+supplementary footage or on their own. It's off until you configure a video
+model, so nothing is billed by accident. Gemini is the provider the docs
+recommend, and any OpenAI-compatible Videos API works too.
+
+The flow follows the rest of Studio. The chat model drafts up to three prompts
+from your selected sources, each describing one continuous shot with no on-screen
+text, real people, or brands, which models handle poorly. You edit the prompts,
+pick the shape, length, and quality, and see an estimated cost, and nothing is
+billed until you press **Generate**. **Cancel** keeps clips that already
+finished, and each clip lands in the Library as an MP4.
+
+Cost is per generated second: the docs estimate about 56 cents for an 8-second
+720p Gemini clip, and every clip counts against the daily spending ceiling.
+
+Clips plug into the video formats in two opt-in ways. In a training video, tick
+**Propose video clips** when planning, then generate each clip from the visual's
+editor. Rendering never creates or bills one, and the clip plays muted while the
+presenter keeps talking. You can also add an intro or outro clip to a training
+video or motion explainer, generated, reused from the notebook, or uploaded as an
+MP4. Re-rendering never regenerates or re-bills a generated clip.
+
 ### What the visual formats need
 
 Only a chat model is required to run InfiniAIBook. The visual formats switch on
@@ -532,6 +661,8 @@ as you add more:
   packages for composing visuals. Avatar rendering is billed by the second of
   finished video, and finished sections are cached, so review the script before
   you render.
+- **Video clips:** a video model, as described above.
+- **The high-tech look:** HyperFrames, as described above.
 
 The README lists the exact settings and Python packages for each one.
 
@@ -558,10 +689,31 @@ into another tool. Browsers use a session cookie, and scripts send a bearer
 token. The [API reference](https://github.com/russrimm/InfiniAIBook/blob/main/docs/API.md)
 lists the routes.
 
-Two housekeeping features are worth knowing before you invest in a notebook.
-You can export a notebook as a ZIP of its sources, notes, chats, artifacts, and
-finished media, and import it as a new notebook. And deletes are forgiving:
-removing a source, note, chat, or notebook offers **Undo** for eight seconds.
+Three housekeeping features are worth knowing before you invest in a notebook.
+**Export** on a notebook downloads its sources, notes, chats, artifacts, and
+finished media as a ZIP, and importing that ZIP creates a new notebook.
+**Backup** on the home page downloads the whole library as one ZIP, never
+including your settings or keys, and **Restore** checks the archive and asks you
+to confirm before it replaces everything on the server. And deletes are
+forgiving: removing a source, note, chat, or notebook offers **Undo** for eight
+seconds.
+
+### Drive it from your coding agent
+
+InfiniAIBook also ships an Agent Skill, a folder of Markdown instructions that a
+coding agent reads when it's relevant. It teaches GitHub Copilot, Claude Code,
+Codex, Cursor, and other agents to install the app, connect it to a model, add
+sources, ask cited questions, and generate Studio output through the REST API:
+
+```powershell
+npx skills add russrimm/InfiniAIBook --skill infiniaibook
+```
+
+The command-line tool detects the agents on your machine and asks where to put
+the skill. It needs Node.js 22.20 or later. The skill is plain Markdown with
+nothing that runs on its own, and it
+tells the agent to keep keys in `.env.local` and confirm before bulk generation,
+since every call spends your model quota.
 
 ## Standing it up
 
@@ -590,14 +742,32 @@ settings for each), then start the app:
 npm run dev
 ```
 
-Open `http://localhost:3000`, create a notebook, and follow the getting-started
-steps in the chat panel. If you've never set up a Node.js app, the install guide
-walks through Windows and Mac with no prior experience assumed.
+Open `http://localhost:3000`, create a notebook (or choose **Or try a sample
+notebook** on an empty home page), and follow the getting-started steps in the
+chat panel. If you've never set up a Node.js app, the install guide walks
+through Windows and Mac with no prior experience assumed.
 
 To use Docker instead, run `docker compose up -d --build`. The container
 publishes its port on localhost only. Whiteboard, motion, and training videos
 need Python, so build with the Python option the README describes if you want
 them. For a fully offline setup, point it at Ollama or llama.cpp.
+
+### When something isn't working
+
+Three tools take the guesswork out of a first run.
+
+- **`npm run doctor`** checks Node.js, packages, `.env.local`, the data folder,
+  the port, Python, the Azure sign-in, and the npm registry, and prints the fix
+  for each problem. It works even before `npm install` has succeeded.
+- **Status** on the home page shows what's set up and what's missing: a live
+  model connection check, optional models, the video tools, disk space, and
+  today's spend, each with the exact fix. **Copy report** gives you plain text
+  for a GitHub issue. The report never contains a key or token, but it does show
+  your data folder path and model host name, so it sits behind the same sign-in
+  as the rest of the app.
+- **`npm run dev:watch`** (or `npm run start:watch` for a production build)
+  restarts the server if it exits. Meanwhile an open page shows a banner, then
+  reconnects by itself and restores any question you'd typed.
 
 ### Running it in Azure
 
@@ -608,6 +778,14 @@ container registry, and a managed identity that calls Azure OpenAI and Azure
 Speech without keys. The templates reuse an Azure AI Services account you
 already have. A GitHub Actions workflow can deploy every push to `main` after
 CI passes, signing in with OpenID Connect so no Azure secret lives in GitHub.
+
+Two details make it safer to operate. After each deploy, the workflow
+smoke-tests `/api/health`, a public endpoint that returns only `ok` or
+`unavailable`, and the Container App's probes call the same endpoint. The
+templates also refuse a weak app password or session secret, and turn on Key
+Vault purge protection by default. If you tear an environment down, a deleted
+vault keeps its name reserved until the retention period ends, so redeploying
+under the same name fails until then. Recover the vault or pick a new name.
 
 One fact to plan around: SQLite allows a single writer, so the app runs as
 exactly one replica. See [Running in Azure](https://github.com/russrimm/InfiniAIBook/blob/main/docs/azure-deployment.md)
@@ -620,21 +798,28 @@ The built-in protection is intentionally simple, and the project's
 is clear about it. Here's what's built in and how to fill each gap for a shared
 deployment.
 
-| Area            | Built in                                                                      | What to add for a shared deployment                                  |
-| --------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Network access  | Listens on localhost only; other hostnames are refused                        | Use the LAN start option only after setting a password               |
-| Authentication  | One shared password, off until you set `INFINIAIBOOK_PASSWORD`                | Microsoft Entra sign-in or an identity-aware proxy for single sign-on |
-| Sessions        | Signed 30-day cookie, with a growing delay after failed sign-ins              | Timeout enforcement at the proxy                                     |
-| Users and roles | None; everyone shares one login                                               | Separate instances per team or audience                              |
-| Transport       | Plain HTTP on localhost                                                       | HTTPS through a reverse proxy or Azure Container Apps ingress        |
-| Data at rest    | Stored unencrypted under the `.data` folder                                   | Disk or share encryption, and protect the folder like the documents  |
-| Spending        | A daily model ceiling of $25 for cloud providers                              | Budgets and alerts on your provider account                          |
+| Area | Built in | What to add for a shared deployment |
+| --- | --- | --- |
+| Network access | Listens on localhost only; other hostnames are refused | Use the LAN start option only after setting a password |
+| Authentication | One shared password, off until you set `INFINIAIBOOK_PASSWORD` | Microsoft Entra sign-in or an identity-aware proxy for single sign-on |
+| Sessions | Signed 30-day cookie; failed sign-ins are slowed down per client | Timeout enforcement at the proxy |
+| Users and roles | None; everyone shares one login | Separate instances per team or audience |
+| Transport | Plain HTTP on localhost | HTTPS through a reverse proxy or Azure Container Apps ingress |
+| Data at rest | Stored unencrypted under the `.data` folder | Disk or share encryption, and protect the folder like the documents |
+| Spending | A daily model ceiling of $25 for cloud providers | Budgets and alerts on your provider account |
 
-Two more protections matter for a tool that reads other people's content. The
-server fetches URLs on your behalf, so it refuses addresses that resolve to
-loopback, private, or cloud-metadata ranges, including after redirects. And
-source text can try to steer a model, so images in model output are shown as
-links rather than loaded, and the app sends a strict Content Security Policy.
+A few more protections matter for a tool that reads other people's content:
+
+- The server fetches URLs on your behalf, so it refuses addresses that resolve to
+  loopback, private, or cloud-metadata ranges, including after redirects, and
+  links a model provider hands back go through the same guard.
+- Source text can try to steer a model, so images in model output are shown as
+  links rather than loaded.
+- Other websites can't make your browser send state-changing requests to the
+  app, or start reads of its API routes.
+- A Content Security Policy limits where scripts can connect, and a stricter one
+  runs in report-only mode, logging what it would block, so you can watch it on a
+  real deployment before enforcing it.
 
 Without a password, anyone who can reach the server can read every notebook and
 spend your model quota. For a personal instance on localhost, the defaults are
@@ -647,11 +832,13 @@ InfiniAIBook is a strong fit when you want the notebook-style research workflow
 and need a say in where the data lives and which model reads it. It runs
 anywhere Node.js or Docker runs, and it treats local and enterprise providers as
 first-class options. The trade-off is that you own the operations, including
-updates, backups, and the security layer around it.
+updates, the security layer around it, and running backups, since the app
+provides a one-click backup and restore but you decide when to run them.
 
 If that trade-off works for you, start small: stand up the localhost instance,
-point it at one provider, and load a notebook with a project you're actively
-working on. Ask a few cited questions, try a live discussion in Q&A mode, then
+point it at one provider, try the sample notebook, then load a project you're
+actively working on. Ask a few cited questions, try a live discussion in Q&A
+mode, then
 generate a deck or a quiz and see whether it earns a permanent spot. The README
 is thorough when you're ready to go further, and I'd love to hear what you end
 up using it for.
