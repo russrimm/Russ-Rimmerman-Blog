@@ -1,0 +1,115 @@
+---
+title: "Copilot Studio Harnesses Compared: Pick Before You Build"
+description: "Copilot Studio's standard, Microsoft Copilot, and Customer Conversation harnesses compared by behavior, channels, and cost, with a guide to choosing."
+pubDate: 2026-12-01
+tags: ["Copilot Studio", "Agents", "Power Platform", "AI"]
+featured: false
+draft: true
+---
+
+import Figure from "@/components/Figure.astro";
+import harnessComparison from "@/assets/blog/copilot-studio-harnesses-compared/harness-comparison-infographic.webp";
+
+Before you write a single line of instructions for a new Copilot Studio agent, you've already made a decision you can't easily flip later: which harness it runs on.
+
+The model tends to get most of the attention, but the harness is what runs around it to help control, and steer the results towards the overall outcome which it generativly determined from the input from another agent, or you, the optimistically nearly flawless human. A harness can also be thought of as the runtime between your agent's design and the model: it decides when to call the model, what to send it, how to interpret the answer, and which tools to run. Copilot Studio has three: the standard harness, the Microsoft Copilot harness, and the Customer Conversation harness. Your pick sets what the agent can and can't do, where you can and can't publish it, and how your finops process will ultimately be billed.
+
+I lined the three up in one chart, shown below. This post is the practical version: what differs, where each harness fits, and what to check before you build.
+
+*Verified against [Microsoft Learn](https://learn.microsoft.com/en-us/microsoft-copilot-studio/harnesses-overview) on November 29, 2026. I compared the documentation rather than building the same agent three times, so a gray "not documented" cell in the chart means the capability isn't listed, not that it's missing. On the Microsoft Copilot harness, natural-language authoring, memory, and the upgrade from the standard harness are in preview, so recheck before you build a process around them.*
+
+Quick note on names: the Microsoft Copilot harness still goes by its earlier name, the GitHub Copilot harness, in some URLs, in the admin center's **Harness** column, and in my earlier posts. It's the same runtime.
+
+## The short answer
+
+| Harness | The idea | Reach for it when |
+| --- | --- | --- |
+| Standard | You write the path | Consistency matters most, or you rely on an established channel |
+| Microsoft Copilot | You set the goal | The work is long-running and multi-step, and the agent has to adapt |
+| Customer Conversation | Route, resolve, escalate | Customers chat or call, and some issues need a human |
+
+The chart below has all 39 comparison points. The text gets small at this width, so <a href={harnessComparison.src} target="_blank" rel="noopener">open it full size in a new tab</a> to read it comfortably. The sections after it cover the ones that change decisions.
+
+<Figure
+  src={harnessComparison}
+  alt="Comparison chart of the standard, Microsoft Copilot, and Customer Conversation harnesses across 39 points in seven groups: what each is, how it thinks, what it can do, what it knows, where it runs, how you build and move it, and what it costs."
+  caption="Gray dashes mean a capability isn't documented for that harness. A star marks one documented for that harness only."
+/>
+
+## How each one decides what to do
+
+The standard harness follows a path you draw. You build topics (conversation paths made of steps, questions, and conditions), triggers, and branching flows. The context lives across those topics, variables, and tools, so you manage the handoffs. In return you get consistent answers to well-understood questions, with no surprises. When something unexpected happens, the agent follows the paths you built, so a new condition means more logic from you.
+
+The Microsoft Copilot harness powers agents and workflows, and it takes a goal instead of a path. You describe the agent in natural language (preview) and Copilot Studio generates the configuration. At run time, the orchestrator (the part that plans the work and picks tools) works in an agentic loop: it evaluates progress, then decides whether to continue, try a different approach, delegate, or stop. A failed tool call can be retried or routed around without you scripting it. The tradeoff is that the execution path can be less predictable for agent-only solutions. A workflow can keep the predictable steps fixed. In an accounts payable process, for example, approvals, record creation, and notifications can stay in a deterministic workflow while the agent reasons through discrepancies, missing information, and exceptions.
+
+The [Customer Conversation harness](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview-customer-conversation) routes. An agent built on it is called a Customer Assist Agent. A primary agent greets the customer, works out what they want, and hands the conversation to a specialist sub-agent, much like sending a caller to the right department. Each sub-agent can have its own escalation path to a human representative. Where an answer has to be predictable, deterministic skills (topics) cover it, and the conversation around them stays natural. When the agent can't resolve something, it escalates through a defined path instead of improvising.
+
+## What each one can do out of the box
+
+All three can call tools through connectors and Model Context Protocol ("MCP") servers, so the differences below are about what each harness does around them.
+
+- **Skills and memory.** Both are supported on the Microsoft Copilot and Customer Conversation harnesses, and not on the standard harness. A skill is a reusable behavior, written as Markdown instructions, that the agent activates when a request matches its purpose. Memory lets the agent keep details from earlier interactions, and it's in preview on the Microsoft Copilot harness.
+- **Files and code.** Files are the clearest difference. The Microsoft Copilot harness creates, edits, and reasons over Word, Excel, PowerPoint, and PDF files, and it runs code in a secure Bash sandbox. The standard harness offers an opt-in code interpreter and doesn't focus on files. On Customer Conversation you can turn on file uploads, so people can attach PDF, TXT, CSV, XLSX, and image files up to 15 MB. Those files are processed per conversation and aren't stored.
+- **What changes from standard to Microsoft Copilot.** The standard harness has topics with triggers, the Prompt tool, computer use, and custom entities. On the Microsoft Copilot harness, hooks replace topic triggers, skills replace prompts, computer use is planned, and custom entities aren't supported. A hook runs a workflow at a point in the agent's lifecycle, such as session start or just before a tool runs.
+- **Voice.** Customer Conversation is the harness built around it. Every agent handles speech and chat by default, the primary agent takes separate Speech and Chat instructions, and prebuilt tools cover escalation to Teams Phone, email, or a live agent, plus caller verification with biometric authentication.
+
+## Where each one runs and who signs in
+
+Channels can settle the choice on their own:
+
+- The standard harness covers Microsoft Teams and Microsoft 365, websites, SharePoint, WhatsApp, and Dynamics 365 Contact Center.
+- The Microsoft Copilot harness covers Teams and Microsoft 365 and websites. SharePoint, WhatsApp, and Dynamics 365 Contact Center aren't supported.
+- Customer Conversation covers a demo website, web chat (an iframe you embed in your own app), Teams Phone, Dynamics 365 Contact Center, Genesys, or a contact center platform you bring yourself.
+
+Two details on Customer Conversation channels. Connecting to a contact center happens in the Microsoft Contact Center Intelligence portal, and an Omnichannel Admin has to do it. And the demo website that Copilot Studio creates when you publish is for testing, so don't share its URL with customers.
+
+Authentication differs too. The standard harness supports Microsoft Entra ID, no authentication, and manual (custom) authentication. The Microsoft Copilot harness supports Entra ID and none, but not manual authentication. Customer Conversation sets one authentication mode for the whole orchestration, with optional voice authentication that uses biometrics and needs an environment with Dynamics 365 apps enabled. Knowledge sources that rely on each user's own credentials work in chat only, because speech channels don't support end-user sign-in.
+
+One knowledge source to watch: Azure AI Search works on the standard harness but not on the Microsoft Copilot harness. The workaround is to connect Foundry IQ as a tool, or to add an Azure AI Search connector action.
+
+## What each one costs
+
+The harness also decides how you're billed and when billing starts.
+
+- **Standard harness:** the Copilot Studio capacity model, with billing that starts after you publish. To publish you need a Microsoft 365 Copilot license, or a Copilot Studio user license with capacity behind it, and trial licenses can't publish. A Microsoft 365 Copilot license also covers qualifying use in Microsoft 365 channels.
+- **Microsoft Copilot harness:** usage-based [Copilot Credits](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/billing-credit-overview) (the unit Copilot Studio measures usage in) for model tokens, tools, and the harness itself, starting with the first build action. Natural-language creation, previews, tests, and evaluations all count. It's billed for all usage, regardless of the user's Microsoft 365 Copilot license. Developer and trial environments use usage-based billing from September 1, 2026. You don't need an individually assigned Copilot Studio user license to access it.
+- **Customer Conversation harness:** also usage-based, scaled by conversation complexity and modality (digital, generative AI voice, or premium voice). Using, building, testing, and evaluating can all consume credits.
+
+Bigger isn't automatically better: a more capable harness can overwork a simple problem, adding latency and credits without a better result.
+
+If you're the admin, there's no setting that turns the Microsoft Copilot harness off. Governance comes from who can build agents, what data and connectors they can reach, who they're shared with, and how much they can spend. For spending, you can set [credit allocations per environment and monthly limits per agent](https://learn.microsoft.com/en-us/power-platform/admin/manage-usage-microsoft-copilot-harness), with an option to stop usage at the limit. To see which agents already run on the Microsoft Copilot harness, open **Manage > Copilot Studio** in the Power Platform admin center and filter the **Harness** column to **GitHub Copilot**, the earlier name. My [cost-estimating playbook](/blog/estimating-copilot-studio-agent-costs/) covers budgeting.
+
+## Moving between harnesses
+
+You choose the harness when you create the agent, and changing it later is a rebuild, not a toggle.
+
+- **Microsoft Copilot to standard isn't possible.** Agents created on the Microsoft Copilot harness can't be transferred to the standard harness.
+- **Standard to Microsoft Copilot is an [upgrade (preview)](https://learn.microsoft.com/en-us/microsoft-copilot-studio/upgrade-to-microsoft-copilot-from-standard-harness).** Ask Copilot Studio to upgrade the agent and it creates a copy on the Microsoft Copilot harness, carrying over instructions, tools, and suggested prompts. Custom topics can be rebuilt as skills or workflows. Knowledge sources, Power Fx expressions, and child agents aren't migrated, so plan to rebuild those by hand. The upgrade consumes credits, and you get a report of what moved, what needs attention, and what was skipped.
+- **Customer Conversation has its own creation path.** It isn't part of the standard-to-Microsoft Copilot switch.
+- **Standard and Microsoft Copilot agents can't call each other.** There's currently no supported way to connect the two so they can invoke each other.
+
+Nothing forces a move. The standard harness [remains fully supported](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/faqs-copilot-harness) alongside the Microsoft Copilot harness, and your published standard agents keep running as they do today. If you do move one, [treat it as re-architecture](https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/migrate-harness) rather than a component swap, and do it only for a clear benefit, such as better quality, long-running execution, or a specific reasoning model.
+
+If you want both, share data instead of calling agents. A Microsoft Copilot agent can run on a schedule to turn large workbooks and disorganized SharePoint content into structured Dataverse tables, which gives your standard agents better material to answer from.
+
+## How I'd choose
+
+If you know who the agent serves and where it has to run, the rest sorts quickly.
+
+Pick the standard harness when the scenario is rule-based and consistency matters most, when you depend on an established channel or feature, or when the task is high-traffic and bounded.
+
+Pick the Microsoft Copilot harness when the process is long-running and touches several tools, when it reads or produces large files, or when the agent has to recover from exceptions you can't list in advance. It's also where skills, memory, and the latest reasoning models live.
+
+Pick the Customer Conversation harness when customers chat with or call your business, when different issues need specialist sub-agents, and when a human has to take over with context.
+
+## Before you build your next agent
+
+Answer three questions first:
+
+1. Who is the agent for, employees or customers?
+2. Which channel does it have to live in?
+3. Are the steps known in advance, or does the agent have to work them out?
+
+If the agent has to live in SharePoint or WhatsApp, that points to the standard harness, because the Microsoft Copilot harness doesn't publish there. If customers will call a phone number, Customer Conversation is the harness built for it. You start a standard harness agent or a Customer Conversation agent from **Other ways to build** on the Copilot Studio home page.
+
+For the full detail, see [Harnesses in Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/harnesses-overview) and [Compare Copilot Studio agent harnesses](https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/choose-harness). If you already have agents running and want them in a query instead of a column, my post on [finding Microsoft Copilot harness agents with Azure Resource Graph](/blog/find-github-copilot-harness-agents-resource-graph/) shows one way.
