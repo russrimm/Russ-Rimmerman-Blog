@@ -12,6 +12,7 @@
 //     alt="Three-step token exchange from the client to the API."
 //     caption="How the delegated token is exchanged at each hop."
 //   />
+// Set expandable for a screen-width chart viewer with vertical scrolling.
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
 
@@ -19,23 +20,89 @@ interface Props {
   src: ImageMetadata;
   alt: string;
   caption?: string;
+  expandable?: boolean;
 }
 
-const { src, alt, caption } = Astro.props;
+const { src, alt, caption, expandable = false } = Astro.props;
 const widths = [480, 768, 1024, 1440, src.width].filter(
   (w, i, arr) => w <= src.width && arr.indexOf(w) === i
 );
 ---
 
 <figure class="not-prose my-8">
-  <Image
-    src={src}
-    alt={alt}
-    widths={widths}
-    sizes="(min-width: 1024px) 768px, 100vw"
-    loading="lazy"
-    class="border-ink-200 dark:border-ink-800 h-auto w-full rounded-xl border"
-  />
+  {
+    expandable ? (
+      <a
+        href={src.src}
+        target="_blank"
+        rel="noopener"
+        data-figure-viewer-open
+        class="focus-visible:outline-azure-600 block cursor-zoom-in rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4"
+      >
+        <Image
+          src={src}
+          alt={alt}
+          widths={widths}
+          sizes="(min-width: 1024px) 768px, 100vw"
+          loading="lazy"
+          class="border-ink-200 dark:border-ink-800 h-auto w-full rounded-xl border"
+        />
+        <span class="text-azure-700 dark:text-azure-400 mt-3 block text-center text-sm font-medium underline underline-offset-4">
+          Open full-window chart
+        </span>
+      </a>
+    ) : (
+      <Image
+        src={src}
+        alt={alt}
+        widths={widths}
+        sizes="(min-width: 1024px) 768px, 100vw"
+        loading="lazy"
+        class="border-ink-200 dark:border-ink-800 h-auto w-full rounded-xl border"
+      />
+    )
+  }
+  {
+    expandable && (
+      <dialog
+        data-figure-viewer
+        aria-label={`Expanded chart: ${alt}`}
+        class="text-ink-900 dark:bg-ink-950 dark:text-ink-100 fixed inset-0 m-0 h-dvh max-h-none w-dvw max-w-none bg-white p-0 backdrop:bg-black/85"
+      >
+        <div class="flex h-full flex-col">
+          <div class="border-ink-200 dark:border-ink-800 flex shrink-0 items-center justify-between gap-4 border-b px-4 py-3">
+            <p class="text-sm">Scroll to read the full chart.</p>
+            <form method="dialog">
+              <button
+                autofocus
+                class="border-ink-300 hover:bg-ink-100 focus-visible:outline-azure-600 dark:border-ink-700 dark:hover:bg-ink-900 shrink-0 rounded-lg border px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                Close chart
+              </button>
+            </form>
+          </div>
+          <div
+            data-figure-viewer-scroll
+            tabindex="0"
+            role="region"
+            aria-label="Scrollable comparison chart"
+            class="focus-visible:outline-azure-600 min-h-0 flex-1 overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:-outline-offset-2"
+          >
+            <Image
+              src={src}
+              alt={alt}
+              widths={[768, 1440, 1920, 2560, src.width].filter(
+                (w, i, arr) => w <= src.width && arr.indexOf(w) === i
+              )}
+              sizes="100vw"
+              loading="lazy"
+              class="block h-auto max-h-none w-full"
+            />
+          </div>
+        </div>
+      </dialog>
+    )
+  }
   {
     caption && (
       <figcaption class="text-ink-500 dark:text-ink-400 mt-3 text-center text-sm leading-relaxed">
@@ -44,3 +111,63 @@ const widths = [480, 768, 1024, 1440, src.width].filter(
     )
   }
 </figure>
+
+<script>
+  let activeViewer: {
+    dialog: HTMLDialogElement;
+    opener: HTMLAnchorElement;
+    overflow: string;
+  } | null = null;
+
+  function restorePage(restoreFocus: boolean) {
+    if (!activeViewer) return;
+    const { opener, overflow } = activeViewer;
+    activeViewer = null;
+    document.documentElement.style.overflow = overflow;
+    if (restoreFocus) opener.focus({ preventScroll: true });
+  }
+
+  document.addEventListener("click", event => {
+    if (
+      !(event.target instanceof Element) ||
+      event.button !== 0 ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
+    const opener = event.target.closest<HTMLAnchorElement>(
+      "[data-figure-viewer-open]"
+    );
+    const dialog = opener
+      ?.closest("figure")
+      ?.querySelector<HTMLDialogElement>("[data-figure-viewer]");
+    if (!opener || !dialog || typeof dialog.showModal !== "function") return;
+
+    dialog.showModal();
+    event.preventDefault();
+    activeViewer = {
+      dialog,
+      opener,
+      overflow: document.documentElement.style.overflow,
+    };
+    document.documentElement.style.overflow = "hidden";
+    dialog.querySelector("[data-figure-viewer-scroll]")?.scrollTo(0, 0);
+  });
+
+  document.addEventListener(
+    "close",
+    event => {
+      if (event.target === activeViewer?.dialog) restorePage(true);
+    },
+    true
+  );
+
+  document.addEventListener("astro:before-swap", () => {
+    activeViewer?.dialog.close();
+    restorePage(false);
+  });
+</script>
