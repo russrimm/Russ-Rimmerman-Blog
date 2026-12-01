@@ -60,6 +60,27 @@ npm run dev      # start the dev server at http://localhost:4321
 | `npm run figures`    | Generate explanatory in-article figures for posts (see [Auto-generating in-article figures](#auto-generating-in-article-figures)).                               |
 | `npm run format`     | Format the maintained source and configuration paths listed in `package.json`; editorial content and skill files outside those paths are intentionally excluded. |
 
+## Copilot platform chart roadmap evidence
+
+The standalone `/copilot-agentic-platform/` chart lives in
+`public/copilot-agentic-platform/index.html`. Its reviewed roadmap snapshot is
+`public/copilot-agentic-platform/roadmap.js`, sourced from the official
+[Microsoft 365 Roadmap feed](https://www.microsoft.com/releasecommunications/api/v2/m365/rss).
+Each matched feature shows record IDs, cloud/platform scope, record-update and
+verification dates, separate Preview/GA target months, and the reported rollout
+status. These are reviewed static data, not a live feed.
+
+Use the roadmap for release timing and Microsoft Learn for implementation
+guidance. Do not infer launch from an elapsed target month or apply a narrow
+enhancement's date to an entire product. `statusRecord` identifies records that
+support a whole-entry lifecycle correction; other records are feature-scoped
+context, with discrepancies called out in the chart. Unmatched entries retain
+their catalog labels and are not represented as roadmap-verified.
+
+Run `npm run test:roadmap` after updating this snapshot. It also runs in
+`npm test`. Format the snapshot and test with
+`npx prettier --write public/copilot-agentic-platform/roadmap.js scripts/copilot-roadmap.test.mjs`.
+
 ## Writing a blog post
 
 Create a Markdown file in `src/content/blog/`:
