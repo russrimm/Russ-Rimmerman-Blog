@@ -842,7 +842,8 @@ import { roadmap, roadmapUrl, formatRoadmapMonth } from '/copilot-agentic-platfo
   const enrichmentDoc = readJson('enrichment-data');
   const enrichment = enrichmentDoc.items || {};
   const ICONS = readJson('icon-data');
-  applyReleaseReviews(catalog);
+  const originalPreviewIds = catalog.layers.flatMap(layer => layer.families.flatMap(family => family.products.filter(p => p.status === 'preview').map(p => p.id)));
+  applyReleaseReviews(catalog, enrichment);
   catalog.meta.source = 'Source: Microsoft Copilot and Agentic Platform Catalog snapshot (1 December 2026), with scoped official release evidence. Lifecycle review is partial; unreviewed labels are retained, not certified.';
   catalog.meta.readingTips[0] = `Each box is one product or capability from the catalog snapshot. Lifecycle review is partial; see Details for evidence and coverage.`;
   catalog.statuses.push({ id: 'development', label: 'In development', definition: 'Roadmap status: In development; release timing is not confirmation of rollout' });
@@ -1257,13 +1258,17 @@ import { roadmap, roadmapUrl, formatRoadmapMonth } from '/copilot-agentic-platfo
     return el('section', { class: 'release-evidence', 'aria-label': 'Official releases and lifecycle review' },
       el('h3', { class: 'sec-title' }, 'Official releases and lifecycle'),
       product ? el('p', null,
-        el('b', null, review?.verdict === 'verified' ? `Verified: ${statusMeta[review.status].label}. ` : review?.verdict === 'mixed' ? 'Mixed scope; lifecycle not fully verified. ' : 'Not reverified in this refresh. '),
-        `${review ? 'Checked' : 'Review snapshot:'} ${formatReleaseDate(releasesChecked)}. `,
-        !review || review.verdict !== 'verified' ? 'The catalog label is retained, not a new availability confirmation.' : '',
+        el('b', null, review?.verdict === 'verified' ? `Verified: ${statusMeta[review.status].label}. ` : review?.verdict === 'mixed' ? 'Mixed scope; lifecycle not fully verified. ' : review ? 'Unresolved lifecycle. ' : 'Not reverified in this refresh. '),
+        `${review ? 'Checked' : 'Review snapshot:'} ${formatReleaseDate(review?.checked || releasesChecked)}. `,
+        !review || review.verdict !== 'verified' ? 'Unconfirmed Preview badges are shown as Status not stated; no GA is inferred.' : '',
+        review && Date.now() - Date.parse(`${review.checked}T00:00:00Z`) > 30 * 86400000 ? 'Evidence is over 30 days old; recheck current availability.' : '',
       ) : null,
       review ? [
-        el('p', null, sourceLink(review), ` — published ${formatReleaseDate(review.published)}.`),
+        el('p', null, sourceLink(review), review.published ? ` — published ${formatReleaseDate(review.published)}.` : ''),
+        review.modified ? el('p', null, `Source updated ${formatReleaseDate(review.modified)}; this is not a launch date.`) : null,
         el('p', null, review.scope),
+        review.also?.length ? el('ul', null, review.also.map(source => el('li', null, sourceLink(source)))) : null,
+        enrichment[item.id]?.alm ? [el('h3', { class: 'sec-title' }, 'Application Lifecycle Management ("ALM")'), el('p', null, enrichment[item.id].alm)] : null,
       ] : null,
       review?.changes?.length ? [
         el('h3', { class: 'sec-title' }, 'Recent app changes'),
@@ -1727,8 +1732,10 @@ import { roadmap, roadmapUrl, formatRoadmapMonth } from '/copilot-agentic-platfo
     const reviewedCount = readingOrder.filter(id => releaseReviews[id]?.verdict === 'verified').length;
     const mixedCount = readingOrder.filter(id => releaseReviews[id]?.verdict === 'mixed').length;
     const sourceMappedCount = readingOrder.filter(id => sourcesForProduct(id, productById.get(id).family.id).length).length;
-    const unprocessedCount = readingOrder.length - reviewedCount - mixedCount;
-    $('#foot-releases').textContent = `PARTIAL lifecycle refresh checked ${formatReleaseDate(releasesChecked)}: ${reviewedCount} of ${readingOrder.length} entries have scoped lifecycle confirmation; ${mixedCount} combined entries have mixed or incomplete evidence; ${unprocessedCount} entries remain unprocessed. Official change sources are mapped for ${sourceMappedCount} entries; source mapping is navigation, not lifecycle confirmation. Coverage is not exhaustive.`;
+    const unresolvedCount = readingOrder.filter(id => releaseReviews[id]?.verdict === 'unresolved').length;
+    const unprocessedCount = readingOrder.length - reviewedCount - mixedCount - unresolvedCount;
+    const accountedPreviews = originalPreviewIds.filter(id => releaseReviews[id]).length;
+    $('#foot-releases').textContent = `Preview inventory checked ${formatReleaseDate(releasesChecked)}: ${accountedPreviews} of ${originalPreviewIds.length} original Preview badges are accounted for, including mixed and unresolved cases; inventory coverage is not availability confirmation. Across all ${readingOrder.length} entries, ${reviewedCount} have scoped lifecycle confirmation, ${mixedCount} have mixed evidence, ${unresolvedCount} remain unresolved, and ${unprocessedCount} are unprocessed. Unconfirmed Preview badges display Status not stated; scoped caveats remain in Details. Official change sources are mapped for ${sourceMappedCount} entries; source mapping is navigation, not lifecycle confirmation.`;
     $('[data-theme-toggle]').setAttribute('aria-pressed', String(document.documentElement.getAttribute('data-theme') === 'dark'));
     syncToolbarHeight();
     buildChart();

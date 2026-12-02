@@ -156,10 +156,10 @@ Configure Buttondown by adding these values in the Static Web App under
 
 **Buttondown**
 
-| Name                  | Value                     |
-| --------------------- | ------------------------- |
-| `NEWSLETTER_PROVIDER` | `buttondown`              |
-| `BUTTONDOWN_API_KEY`  | your Buttondown API token |
+| Name                  | Value                                                 |
+| --------------------- | ----------------------------------------------------- |
+| `NEWSLETTER_PROVIDER` | `buttondown`                                          |
+| `BUTTONDOWN_API_KEY`  | your Buttondown API token                             |
 | `ALLOWED_ORIGINS`     | every origin the site is served from, comma-separated |
 
 `ALLOWED_ORIGINS` is required, not optional. Static Web Apps proxies `/api/*` to
@@ -265,7 +265,7 @@ To enable it:
 
    Both generator workflows read `AZURE_OPENAI_CHAT_DEPLOYMENT` as
    `${{ vars.AZURE_OPENAI_CHAT_DEPLOYMENT || secrets.AZURE_OPENAI_CHAT_DEPLOYMENT }}`,
-   so an older repo *secret* of that name still works. The variable wins when
+   so an older repo _secret_ of that name still works. The variable wins when
    both exist. It is optional for hero images (without it they fall back to the
    static topic map) and required for figures.
 
@@ -520,8 +520,10 @@ The standalone `/copilot-agentic-platform/` chart keeps its original catalog
 snapshot in `public/copilot-agentic-platform/index.html`. The adjacent
 `releases.js` contains a separate, dated official-source review. Verified records
 update the chart's lifecycle labels **before** indexing, counts, filters, and
-detail panels are built. Mixed-scope and unreviewed entries retain their catalog
-labels and are explicitly marked as not fully verified.
+detail panels are built. `preview-audit.js` records the full Preview inventory's
+scoped decisions. Mixed or unresolved Preview badges display **Status not stated**,
+not inferred GA; their feature-specific Preview caveats and original snapshot
+remain available. Unreviewed entries retain their original labels.
 
 When maintaining this snapshot:
 
@@ -541,11 +543,33 @@ When maintaining this snapshot:
   page at desktop and narrow widths, in light and dark mode.
 - Generate a per-entry coverage artifact outside the repository with
   `node scripts/copilot-releases-report.mjs > <session-artifact-path>`.
-  This dynamically enumerates the current catalog and distinguishes verified,
-  mixed, and unprocessed entries, including unmapped change sources. Never claim
-  exhaustive verification without resolving every row.
+  This enumerates every catalog entry and Preview-bearing catalog, enrichment,
+  correction, review, and roadmap field, with stable paths, text fingerprints,
+  sources, dates, and dispositions. Coverage is not confirmation: the report
+  separately lists unresolved products, stale evidence, contradictions, and
+  unmatched IDs. Never claim exhaustive availability verification while any
+  lifecycle remains unresolved.
+- Run `node scripts/copilot-releases-report.mjs --refresh > <session-artifact-path>`
+  for opt-in official-document and exact-roadmap API observations. This does not
+  change labels or checked dates. It rejects HTTP/redirect/body/schema failures,
+  unknown statuses, mismatched IDs, and inconsistent milestones. It reports
+  changed source bodies and full roadmap scope (clouds, platforms, descriptions,
+  dates) for adjudication. Nonzero exit means failed, unreviewed, changed, stale,
+  contradictory, or unmatched evidence; unresolved decisions remain explicit in
+  every report even when no new drift is detected.
+- Review changed evidence manually against the exact feature before updating a
+  decision or its per-record `checked` date. Preserve publication, source-updated,
+  and verification dates separately. A successful fetch does not reverify a
+  lifecycle; an elapsed target month never promotes a record to GA.
+- `scripts/fixtures/copilot-preview-inventory.json` locks every Preview field's
+  path and fingerprint. Regenerate with `--inventory` only after reviewing each
+  added or changed designation. `copilot-lifecycle-sources.json` stores observed
+  content fingerprints for drift detection, not availability approvals. Update
+  individual fingerprints only after inspecting the corresponding refresh row;
+  failed sources have no approved fingerprint and keep failing explicitly.
+  Deterministic fixtures and tests run in CI; live refresh is never part of a build.
 
-The release review and the Microsoft 365 roadmap snapshot from PR #241 coexist
+The release review and the Microsoft 365 roadmap snapshot coexist
 as separate evidence sections. Retain both modules and test commands when
 updating either review. The desktop-app GA record confirms the same June 17,
 2026 announcement, not a second launch. This module does not infer or overwrite

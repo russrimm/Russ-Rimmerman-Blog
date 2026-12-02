@@ -1,3 +1,5 @@
+import { enrichmentCorrections, previewReviews } from "./preview-audit.js";
+
 export const releasesChecked = "2026-12-02";
 
 export const releaseSources = {
@@ -91,7 +93,7 @@ const appGA =
   "https://blog.github.com/changelog/2026-06-17-github-copilot-app-generally-available/";
 const studioNotes = releaseSources.studio.url;
 
-export const releaseReviews = {
+const priorReleaseReviews = {
   "p-azure-sre-agent": {
     verdict: "verified",
     status: "ga",
@@ -151,15 +153,6 @@ export const releaseReviews = {
     scope:
       "Computer use for agents and agent flows on the standard harness. Standalone tools and computer use on the Microsoft Copilot harness have separate preview or roadmap timing.",
   },
-  "p-microsoft-copilot-harness": {
-    verdict: "verified",
-    status: "preview",
-    published: "2026-06",
-    title: "Copilot Studio: June 2026 production-ready preview",
-    url: `${studioNotes}#june-2026`,
-    scope:
-      "The Microsoft Copilot harness in Copilot Studio, not the standard harness or Foundry prompt-agent harness. Production-ready preview is still a preview label.",
-  },
   "p-customer-conversation-harness": {
     verdict: "verified",
     status: "preview",
@@ -196,11 +189,25 @@ export const releaseReviews = {
   },
 };
 
+export const releaseReviews = {
+  ...Object.fromEntries(
+    Object.entries(priorReleaseReviews).map(([id, review]) => [
+      id,
+      // A newer inventory date must not reverify inherited decisions.
+      { checked: "2026-12-02", ...review },
+    ])
+  ),
+  ...previewReviews,
+};
+
 const officialHosts = new Set([
   "learn.microsoft.com",
   "docs.github.com",
   "blog.github.com",
+  "github.blog",
   "techcommunity.microsoft.com",
+  "www.microsoft.com",
+  "azure.microsoft.com",
 ]);
 
 export function safeReleaseUrl(value) {
@@ -227,13 +234,22 @@ export function sourcesForProduct(productId, familyId) {
   ].map(id => releaseSources[id]);
 }
 
-export function applyReleaseReviews(catalog) {
+export function applyReleaseReviews(catalog, enrichment) {
   for (const layer of catalog.layers) {
     for (const family of layer.families) {
       for (const product of family.products) {
         const review = releaseReviews[product.id];
         if (review?.verdict === "verified") product.status = review.status;
+        else if (review && product.status === "preview")
+          product.status = "nostatus";
       }
+    }
+  }
+  if (enrichment) {
+    for (const [id, correction] of Object.entries(enrichmentCorrections)) {
+      if (!enrichment[id])
+        throw new Error(`Unknown enrichment correction: ${id}`);
+      Object.assign(enrichment[id], correction);
     }
   }
 }
