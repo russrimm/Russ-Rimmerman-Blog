@@ -48,7 +48,7 @@ test("only exact, verified lifecycle evidence updates catalog labels", () => {
   assert.equal(statuses["p-computer-use"], "ga");
   assert.equal(statuses["p-github-copilot-app-desktop"], "ga");
   assert.equal(statuses["p-microsoft-copilot-harness"], "ga");
-  assert.equal(statuses["p-customer-conversation-harness"], "preview");
+  assert.equal(statuses["p-customer-conversation-harness"], "ga");
   const firstPass = structuredClone(after);
   applyReleaseReviews(updated);
   assert.deepEqual(

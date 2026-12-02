@@ -490,6 +490,11 @@
     "fingerprint": "41ba036d05d129944ab35d66d96f533d9ec764cd02b106bfc3ed29194d8066fb"
   },
   {
+    "path": "reviews.p-azure-container-apps-dynamic-sessions-and-sandboxes.scope",
+    "owner": "p-azure-container-apps-dynamic-sessions-and-sandboxes",
+    "fingerprint": "478cb923e1cec16eae0633d8a8bf00fa80bc34aaac41fec6baa7d29af449f128"
+  },
+  {
     "path": "reviews.p-azure-policy-built-in-definitions-for-foundry.scope",
     "owner": "p-azure-policy-built-in-definitions-for-foundry",
     "fingerprint": "38d241cbded06939a6b54cac180d3e30d56fb8d489145485005e8792b3a8a683"
@@ -497,7 +502,7 @@
   {
     "path": "reviews.p-case-management-agent.scope",
     "owner": "p-case-management-agent",
-    "fingerprint": "fd372bff8b4dea0fb776c1f6a8ac5185995cc2639988a8c32d9b75968c516665"
+    "fingerprint": "4777dd1cca9f599dc96da9e58e2d974f6afa66b23c7cdb7800722105b7eab04f"
   },
   {
     "path": "reviews.p-computer-use.scope",
@@ -510,6 +515,11 @@
     "fingerprint": "91d1e19f48849a3597acac6d97ecff8a73526be71a784f97ec767d019635187e"
   },
   {
+    "path": "reviews.p-copilot-spaces.scope",
+    "owner": "p-copilot-spaces",
+    "fingerprint": "123334c09d7d133cc91482793d69e6fa55dfaafc04268d71bea690e07e55bee7"
+  },
+  {
     "path": "reviews.p-copilot-studio-mcp-server-for-vs-code-github-copilot-cli.scope",
     "owner": "p-copilot-studio-mcp-server-for-vs-code-github-copilot-cli",
     "fingerprint": "db6251c07a1dca82494b23619e3351fd675b69772f1cd32a7b546e1da80ffec3"
@@ -520,14 +530,14 @@
     "fingerprint": "cde7b4984eb5e1ecf45ab5fccedabf1a21a0e52f225cccde7b2889da2392661b"
   },
   {
-    "path": "reviews.p-customer-conversation-harness.scope",
+    "path": "reviews.p-customer-conversation-harness.also.2.title",
     "owner": "p-customer-conversation-harness",
-    "fingerprint": "bab32a54bcbe4a8c0087e5eadda57a255649858346963233e0f3ecc03e8159de"
+    "fingerprint": "6e40219a50a043e4d5bec15346924fa4919a082305b55632b4e5b0b5a1d1b6e2"
   },
   {
-    "path": "reviews.p-customer-conversation-harness.status",
+    "path": "reviews.p-customer-conversation-harness.scope",
     "owner": "p-customer-conversation-harness",
-    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+    "fingerprint": "63a5b95b76ecbd2b3a6fc96952dbe637335178829f94df8f2e19e1b860d86065"
   },
   {
     "path": "reviews.p-customer-insights-journeys-agents-and-copilot.scope",
@@ -535,9 +545,14 @@
     "fingerprint": "1f8a789c7dfec54a195ed9cb6b1e0c5def19d11bf4c9a5e6bbd05539efe0ade5"
   },
   {
+    "path": "reviews.p-customer-intent-agent.scope",
+    "owner": "p-customer-intent-agent",
+    "fingerprint": "0a59654b622e8433dc4ea4f6958fa08fb080f7cd95c36f73c8a9c4c461b49f56"
+  },
+  {
     "path": "reviews.p-customer-knowledge-management-agent.scope",
     "owner": "p-customer-knowledge-management-agent",
-    "fingerprint": "988ac53030930940cfb4667c8ec3994e5a01307272c72ea97a0d62036ee42ae7"
+    "fingerprint": "a30c024ac97a1c56aee02a47d2ee1518a76fd41b097f6c1f141c6ad186cb2e83"
   },
   {
     "path": "reviews.p-expense-agent-time-and-expense-agent.scope",
@@ -565,9 +580,14 @@
     "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
   },
   {
+    "path": "reviews.p-fabric-real-time-intelligence-operations-agents.also.0.title",
+    "owner": "p-fabric-real-time-intelligence-operations-agents",
+    "fingerprint": "7ce051c0bce2be6a95acebbcbae392eb2b438e84465ef7ebac4e0348e8a52f8f"
+  },
+  {
     "path": "reviews.p-fabric-real-time-intelligence-operations-agents.scope",
     "owner": "p-fabric-real-time-intelligence-operations-agents",
-    "fingerprint": "a758ac2d910524db9263fab8c48090fd68802b82985886de7c2dc53ee4558ac7"
+    "fingerprint": "a5d1df79f836264c4e38a6feab2a531c7f79eefaeb62c3e4c6c322f111bd2946"
   },
   {
     "path": "reviews.p-field-service-capabilities-in-service-agent.scope",
@@ -578,6 +598,11 @@
     "path": "reviews.p-field-service-capabilities-in-service-agent.status",
     "owner": "p-field-service-capabilities-in-service-agent",
     "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "reviews.p-financial-reconciliation-agent.scope",
+    "owner": "p-financial-reconciliation-agent",
+    "fingerprint": "29c6b756baf02c02c13ad86d83e190864f51e9fec327b83980b671d7d7e7e114"
   },
   {
     "path": "reviews.p-foundry-agent-service-memory.scope",
@@ -593,6 +618,16 @@
     "path": "reviews.p-foundry-guardrails-and-controls.scope",
     "owner": "p-foundry-guardrails-and-controls",
     "fingerprint": "49fdfb11aa59dbc96ee4d67a2b8c5cd8dcf15f7bb89578a2cd8ccc680fc6afee"
+  },
+  {
+    "path": "reviews.p-foundry-local-on-azure-local.also.1.title",
+    "owner": "p-foundry-local-on-azure-local",
+    "fingerprint": "c78080df0db34cb7bcb4687a48cd9db08386f193ca16e3fb3ed58c859f964d99"
+  },
+  {
+    "path": "reviews.p-foundry-local-on-azure-local.scope",
+    "owner": "p-foundry-local-on-azure-local",
+    "fingerprint": "4f32a5bbb9f22b6a28f0078a0834c8662bf30b1fb87858dc0309a8825f8fafcd"
   },
   {
     "path": "reviews.p-foundry-tool-catalog-and-toolboxes.also.0.title",
@@ -623,6 +658,16 @@
     "path": "reviews.p-github-copilot-app-desktop.scope",
     "owner": "p-github-copilot-app-desktop",
     "fingerprint": "1b10f1f888c019ded5493f6d25e04a89e19828801dcc2c1aac4bfac61d057849"
+  },
+  {
+    "path": "reviews.p-github-copilot-modernization.also.1.title",
+    "owner": "p-github-copilot-modernization",
+    "fingerprint": "2712f0f93f33740153d14f427d0af068d90244cc59798f02b02f2bc1bf8ba87c"
+  },
+  {
+    "path": "reviews.p-github-copilot-modernization.scope",
+    "owner": "p-github-copilot-modernization",
+    "fingerprint": "432bdd252eb26f74b102abca7bb4992a5ce786b63dedaee1e3d600c5a988a7a2"
   },
   {
     "path": "reviews.p-insider-risk-management-for-ai-and-agents.scope",
@@ -682,7 +727,7 @@
   {
     "path": "reviews.p-microsoft-purview-protection-policies-for-fabric.scope",
     "owner": "p-microsoft-purview-protection-policies-for-fabric",
-    "fingerprint": "c1ff4af18af2ce13e345fafbe0d5724c47278f3d9bebc3bf7bfbb2c38c32d03b"
+    "fingerprint": "7c4188b3a6c1f231eefc557c371ef794638a5dbd5314dbadbdd13e16d33bda13"
   },
   {
     "path": "reviews.p-microsoft-security-copilot-and-its-agents.scope",
@@ -690,9 +735,14 @@
     "fingerprint": "0e78095df32372fec4596ca06c2738d4b507a6149e92424cf2d4bdf0ba9d7e2a"
   },
   {
+    "path": "reviews.p-microsoft-work-iq-api.also.1.title",
+    "owner": "p-microsoft-work-iq-api",
+    "fingerprint": "a953d303c3a3a7428560d0b62bf9c8a30e16d32e67d35fbeb8edb0c3112b63ad"
+  },
+  {
     "path": "reviews.p-microsoft-work-iq-api.scope",
     "owner": "p-microsoft-work-iq-api",
-    "fingerprint": "a5f2a2550b4c61d3daadd0a2a36c7aa77c7ac21fd6746094eded95ac53ad0efc"
+    "fingerprint": "575c4f68ca6f8ab4e9de668de8e0ce931dd4d2764f859c414fb335c81ed44e16"
   },
   {
     "path": "reviews.p-other-dynamics-365-sales-agents.scope",
@@ -730,6 +780,11 @@
     "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
   },
   {
+    "path": "reviews.p-quality-evaluation-agent.scope",
+    "owner": "p-quality-evaluation-agent",
+    "fingerprint": "253d4dcdd6c8729882677341907e6d0ded1e94bd761d61afd5ff52bd5d146b7b"
+  },
+  {
     "path": "reviews.p-recall.scope",
     "owner": "p-recall",
     "fingerprint": "a158beadb5f432509987bb530b8c62b477c247542b919bcbe4334aa89b722d5d"
@@ -753,6 +808,11 @@
     "path": "reviews.p-sales-development-agent.scope",
     "owner": "p-sales-development-agent",
     "fingerprint": "9b4a203288e6b7ae96deb8e6bcabb0189c04b2dcbc3832595d7aadac17304055"
+  },
+  {
+    "path": "reviews.p-sales-order-agent.scope",
+    "owner": "p-sales-order-agent",
+    "fingerprint": "c01bf612505928f49789e7a8e014dac340aa97fd2ff1493f15a044b8eab5dcba"
   },
   {
     "path": "reviews.p-salesforce-in-copilot.scope",
@@ -782,7 +842,7 @@
   {
     "path": "reviews.p-sentinel-for-agentic-security.scope",
     "owner": "p-sentinel-for-agentic-security",
-    "fingerprint": "5af9d8f2eab45661267988b9ffe1a84d97a9e7b929d1b0542bae8389aacd553a"
+    "fingerprint": "a21a29741cf8400d6451bd6a3a2b85e62c4d3fa6e27d9cc2fb9e079715af6a4d"
   },
   {
     "path": "reviews.p-third-party-coding-agents-on-github-agent-hq.scope",
