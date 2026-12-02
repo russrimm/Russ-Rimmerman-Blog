@@ -493,6 +493,44 @@ create the `CNAME` record your DNS provider requires. For the apex
 (`russrimmerman.com`), add it as well and set up the apex/ALIAS record or a
 redirect to `www`. SSL certificates are provisioned automatically.
 
+## Copilot platform release evidence
+
+The standalone `/copilot-agentic-platform/` chart keeps its original catalog
+snapshot in `public/copilot-agentic-platform/index.html`. The adjacent
+`releases.js` contains a separate, dated official-source review. Verified records
+update the chart's lifecycle labels **before** indexing, counts, filters, and
+detail panels are built. Mixed-scope and unreviewed entries retain their catalog
+labels and are explicitly marked as not fully verified.
+
+When maintaining this snapshot:
+
+- Match the exact product, feature, harness, platform, and cloud. A GA parent
+  product can include preview features. A release-note directory or a link to a
+  product's updates is not lifecycle confirmation for its children.
+- Keep announcement dates separate from checked dates. Preserve `YYYY-MM`
+  precision where the source only names a month. Roadmap target dates are
+  forecasts, not evidence that a release launched.
+- Add official changelog/release-note sources by exact family or product ID.
+  Document stale histories and documentation-only updates in the source scope.
+  Do not broaden the HTTPS exact-host allowlist to arbitrary domains.
+- Keep the app's selected recent announcements dated and linked. Do not mix
+  IDE-only or CLI-only changes into desktop-app release notes, or relabel preview
+  integrations as whole-app preview.
+- Run `npm run test:copilot-releases` and `npm run build`. Check the production
+  page at desktop and narrow widths, in light and dark mode.
+- Generate a per-entry coverage artifact outside the repository with
+  `node scripts/copilot-releases-report.mjs > <session-artifact-path>`.
+  This dynamically enumerates the current catalog and distinguishes verified,
+  mixed, and unprocessed entries, including unmapped change sources. Never claim
+  exhaustive verification without resolving every row.
+
+This refresh is intentionally separate from the Microsoft 365 roadmap snapshot
+in PR #241. During integration, retain both modules and test commands; combine
+their imports and panel sections rather than replacing either review. The
+desktop-app GA record confirms the same June 17, 2026 announcement, not a second
+launch. This module does not infer or overwrite lifecycle changes for unmatched
+roadmap entries.
+
 ## License
 
 MIT © Russ Rimmerman
