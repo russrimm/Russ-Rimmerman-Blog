@@ -42,6 +42,16 @@ const tags = [...tagCounts.entries()]
 <BaseLayout>
   <Hero topics={heroTopics} />
   <div class="mx-auto max-w-5xl px-4 pt-10 sm:px-6 sm:pt-14">
+    <p class="mb-8">
+      <a
+        href="/copilot-agentic-platform/"
+        class="text-azure-600 dark:text-azure-400 inline-block py-2 text-sm font-medium hover:underline"
+      >
+        Explore the Microsoft Copilot and Agentic Platform chart{" "}
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+    </p>
+
     <!-- Featured post leads the page -->
     {featuredPost && <FeaturedPost post={featuredPost} />}
 
