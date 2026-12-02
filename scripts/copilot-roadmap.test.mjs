@@ -85,3 +85,21 @@ test("memory guidance no longer denies the launched inactive-memory retention ca
     assert.match(highlights, /inactive Copilot memory items as launched/);
   }
 });
+
+test("GitHub Copilot app is generally available with its official launch evidence", () => {
+  const id = "p-github-copilot-app-desktop";
+  assert.equal(products.get(id).status, "ga");
+  const evidence = readInline("enrichment-data").items[id];
+  assert.match(
+    evidence.note,
+    /Generally available for macOS, Windows, and Linux/
+  );
+  assert.match(evidence.note, /June 17, 2026/);
+  assert.ok(
+    evidence.also.some(
+      source =>
+        source.url ===
+        "https://blog.github.com/changelog/2026-06-17-github-copilot-app-generally-available/"
+    )
+  );
+});
