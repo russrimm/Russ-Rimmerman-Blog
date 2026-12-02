@@ -1,0 +1,897 @@
+[
+  {
+    "path": "catalog.p-account-reconciliation-agent.status",
+    "owner": "p-account-reconciliation-agent",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-agent-grid.status",
+    "owner": "p-agent-grid",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-agent-sandbox-extension-for-aks.status",
+    "owner": "p-agent-sandbox-extension-for-aks",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-agent-store-in-microsoft-copilot.status",
+    "owner": "p-agent-store-in-microsoft-copilot",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-api-plugins-and-mcp-actions-for-declarative-agents.status",
+    "owner": "p-api-plugins-and-mcp-actions-for-declarative-agents",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-autonomous-agents-and-agent-accounts.status",
+    "owner": "p-autonomous-agents-and-agent-accounts",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-azure-container-apps-dynamic-sessions-and-sandboxes.status",
+    "owner": "p-azure-container-apps-dynamic-sessions-and-sandboxes",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-azure-cosmos-db.status",
+    "owner": "p-azure-cosmos-db",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-azure-policy-built-in-definitions-for-foundry.status",
+    "owner": "p-azure-policy-built-in-definitions-for-foundry",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-azure-sre-agent.status",
+    "owner": "p-azure-sre-agent",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-case-management-agent.status",
+    "owner": "p-case-management-agent",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-confidential-computing-for-ai.status",
+    "owner": "p-confidential-computing-for-ai",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-copilot-projects.status",
+    "owner": "p-copilot-projects",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-copilot-studio-mcp-server-for-vs-code-github-copilot-cli.status",
+    "owner": "p-copilot-studio-mcp-server-for-vs-code-github-copilot-cli",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-custom-engine-agents-for-microsoft-365.status",
+    "owner": "p-custom-engine-agents-for-microsoft-365",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-customer-conversation-harness.status",
+    "owner": "p-customer-conversation-harness",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-customer-insights-journeys-agents-and-copilot.status",
+    "owner": "p-customer-insights-journeys-agents-and-copilot",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-customer-intent-agent.status",
+    "owner": "p-customer-intent-agent",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-customer-knowledge-management-agent.status",
+    "owner": "p-customer-knowledge-management-agent",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-data-security-investigations.status",
+    "owner": "p-data-security-investigations",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-data-security-posture-management-dspm.status",
+    "owner": "p-data-security-posture-management-dspm",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-expense-agent-time-and-expense-agent.status",
+    "owner": "p-expense-agent-time-and-expense-agent",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-fabric-data-engineering-data-engineering-agent.status",
+    "owner": "p-fabric-data-engineering-data-engineering-agent",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-fabric-iq-ontology.status",
+    "owner": "p-fabric-iq-ontology",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-fabric-real-time-intelligence-operations-agents.status",
+    "owner": "p-fabric-real-time-intelligence-operations-agents",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-field-service-capabilities-in-service-agent.status",
+    "owner": "p-field-service-capabilities-in-service-agent",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-foundry-agent-service-memory.status",
+    "owner": "p-foundry-agent-service-memory",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-foundry-guardrails-and-controls.status",
+    "owner": "p-foundry-guardrails-and-controls",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-foundry-tool-catalog-and-toolboxes.status",
+    "owner": "p-foundry-tool-catalog-and-toolboxes",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-github-advanced-security-with-copilot-autofix-and-secret-scanning.status",
+    "owner": "p-github-advanced-security-with-copilot-autofix-and-secret-scanning",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-github-copilot-modernization.status",
+    "owner": "p-github-copilot-modernization",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-global-secure-access-for-ai.status",
+    "owner": "p-global-secure-access-for-ai",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-insider-risk-management-for-ai-and-agents.status",
+    "owner": "p-insider-risk-management-for-ai-and-agents",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-intune-controls-for-local-ai-agents.status",
+    "owner": "p-intune-controls-for-local-ai-agents",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-mcp-server-governance.status",
+    "owner": "p-mcp-server-governance",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-microsoft-copilot-harness.status",
+    "owner": "p-microsoft-copilot-harness",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-microsoft-copilot-in-viva-insights.status",
+    "owner": "p-microsoft-copilot-in-viva-insights",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-microsoft-copilot-tuning-and-frontier-tuning.status",
+    "owner": "p-microsoft-copilot-tuning-and-frontier-tuning",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-microsoft-fabric-horizondb.status",
+    "owner": "p-microsoft-fabric-horizondb",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-microsoft-purview-protection-policies-for-fabric.status",
+    "owner": "p-microsoft-purview-protection-policies-for-fabric",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-microsoft-work-iq-api.status",
+    "owner": "p-microsoft-work-iq-api",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-other-dynamics-365-sales-agents.status",
+    "owner": "p-other-dynamics-365-sales-agents",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-payables-agent.status",
+    "owner": "p-payables-agent",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-power-platform-inventory.status",
+    "owner": "p-power-platform-inventory",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-power-platform-security-overview.status",
+    "owner": "p-power-platform-security-overview",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-procurement-agent-supplier-communications.status",
+    "owner": "p-procurement-agent-supplier-communications",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-project-manager-agent.status",
+    "owner": "p-project-manager-agent",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-recall.status",
+    "owner": "p-recall",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-salesforce-in-copilot.status",
+    "owner": "p-salesforce-in-copilot",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-scheduling-operations-agent.status",
+    "owner": "p-scheduling-operations-agent",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-security-copilot-agents-in-purview.status",
+    "owner": "p-security-copilot-agents-in-purview",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-sentinel-for-agentic-security.status",
+    "owner": "p-sentinel-for-agentic-security",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-third-party-coding-agents-on-github-agent-hq.status",
+    "owner": "p-third-party-coding-agents-on-github-agent-hq",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.p-windows-agentic-features.status",
+    "owner": "p-windows-agentic-features",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.statuses.4.definition",
+    "owner": "legend",
+    "fingerprint": "4ccb7092a0439d9d24a81c461bbeffb93166b751fb38f14828bfc515df241117"
+  },
+  {
+    "path": "catalog.statuses.4.id",
+    "owner": "legend",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "catalog.statuses.4.label",
+    "owner": "legend",
+    "fingerprint": "324b134f57c70c729ae3dc4d298bb451656717d70523e942c1ce667b8024ea07"
+  },
+  {
+    "path": "corrections.p-azure-ai-content-safety.note",
+    "owner": "p-azure-ai-content-safety",
+    "fingerprint": "7ca1b15a6ed217a6efdf35fe64750e9fbb7c69b16c99493654880e7ca8043bf7"
+  },
+  {
+    "path": "corrections.p-foundry-tool-catalog-and-toolboxes.note",
+    "owner": "p-foundry-tool-catalog-and-toolboxes",
+    "fingerprint": "8cab9985d9a3d8c702ebcb95232b6042e62acbeb3c4c50f243a0277d60ca6090"
+  },
+  {
+    "path": "corrections.p-microsoft-copilot-harness.alm",
+    "owner": "p-microsoft-copilot-harness",
+    "fingerprint": "12524f1e9edbfe3955597ff6b73907fb4dbf289a984e3a7f145ecaa70c073e4d"
+  },
+  {
+    "path": "corrections.p-microsoft-copilot-harness.highlights.1",
+    "owner": "p-microsoft-copilot-harness",
+    "fingerprint": "e25d4fe2ecbfb01a6fadbddca90769932a0555dcf9e29546a61237cf9afe7032"
+  },
+  {
+    "path": "corrections.p-microsoft-copilot-harness.summary",
+    "owner": "p-microsoft-copilot-harness",
+    "fingerprint": "45aab5b538153c08ac189554ba00c0b96a3e3accbc71cb2f598dd644d8839bea"
+  },
+  {
+    "path": "corrections.p-power-platform-inventory.note",
+    "owner": "p-power-platform-inventory",
+    "fingerprint": "8c4f2692c4b2305903e15914f15c3bb4c9e01e37f0c0c229ee2a66deaf07ccd6"
+  },
+  {
+    "path": "enrichment.p-account-reconciliation-agent.learn.title",
+    "owner": "p-account-reconciliation-agent",
+    "fingerprint": "84db145b03c74116e81f9aa2976fbf71f866092ed6059fe5a3c1c5303918b8fe"
+  },
+  {
+    "path": "enrichment.p-agent-grid.also.0.label",
+    "owner": "p-agent-grid",
+    "fingerprint": "e3878399a396ad6b49dac36c72e7582ae8ca471c12c7095cbdeda3c08a127827"
+  },
+  {
+    "path": "enrichment.p-agent-grid.learn.title",
+    "owner": "p-agent-grid",
+    "fingerprint": "8c42e63998bcb59ee524afbc250f0fbcd82b4c0610a0ed855399c8abe3859135"
+  },
+  {
+    "path": "enrichment.p-agent-grid.note",
+    "owner": "p-agent-grid",
+    "fingerprint": "63f58657798e56c15dcbfbea895136cd404465bd8859f7e7e5d3bcf1f52fb08a"
+  },
+  {
+    "path": "enrichment.p-agent-sandbox-extension-for-aks.also.0.label",
+    "owner": "p-agent-sandbox-extension-for-aks",
+    "fingerprint": "8c42e63998bcb59ee524afbc250f0fbcd82b4c0610a0ed855399c8abe3859135"
+  },
+  {
+    "path": "enrichment.p-agent-sandbox-extension-for-aks.learn.title",
+    "owner": "p-agent-sandbox-extension-for-aks",
+    "fingerprint": "54aa1cd4d5631d9c982a3f6bc52be313c2b2f13c4bcd8adbc7952b1652dfe330"
+  },
+  {
+    "path": "enrichment.p-autonomous-agents-and-agent-accounts.learn.title",
+    "owner": "p-autonomous-agents-and-agent-accounts",
+    "fingerprint": "d29cc685602b1375cc676b92a19ab221ebb17159c669530dbac8318068dcaedc"
+  },
+  {
+    "path": "enrichment.p-azure-ai-content-safety.note",
+    "owner": "p-azure-ai-content-safety",
+    "fingerprint": "74aec50a031e8b3449abe9a404f5903638ed28de7d4f2a4d10ab0463c833124c"
+  },
+  {
+    "path": "enrichment.p-expense-agent-time-and-expense-agent.learn.title",
+    "owner": "p-expense-agent-time-and-expense-agent",
+    "fingerprint": "d8aeb36fd5688fa57643cea37c6d8d4fcf778c678517c3380f2245f41edbddc6"
+  },
+  {
+    "path": "enrichment.p-fabric-data-engineering-data-engineering-agent.learn.title",
+    "owner": "p-fabric-data-engineering-data-engineering-agent",
+    "fingerprint": "f800f7cf20db2c70531a5151bff2c0866a580f4b67bd75394cd3229335ecab17"
+  },
+  {
+    "path": "enrichment.p-fabric-iq-ontology.learn.title",
+    "owner": "p-fabric-iq-ontology",
+    "fingerprint": "0559ef451a07c9849eaf3717d6641872c3ffbc5fa90eb4b8d3b544db77bfadce"
+  },
+  {
+    "path": "enrichment.p-field-service-capabilities-in-service-agent.learn.title",
+    "owner": "p-field-service-capabilities-in-service-agent",
+    "fingerprint": "d312f59a95f1971cdae49e719cae32b953402bf187ff14089326a55097633e78"
+  },
+  {
+    "path": "enrichment.p-github-copilot-app-desktop.note",
+    "owner": "p-github-copilot-app-desktop",
+    "fingerprint": "12a948edb44b842b7f602e5cea747df7360de5177694ac2f7f31495b59d2ae78"
+  },
+  {
+    "path": "enrichment.p-microsoft-copilot-code.summary",
+    "owner": "p-microsoft-copilot-code",
+    "fingerprint": "99f63bbe5c4d1ddf9b5bfc21abf19c0fa0a21635166dab5973928e4a74e42914"
+  },
+  {
+    "path": "enrichment.p-microsoft-copilot-tuning-and-frontier-tuning.learn.title",
+    "owner": "p-microsoft-copilot-tuning-and-frontier-tuning",
+    "fingerprint": "4fc3b16ae9edbe28277ffbc7efcbb1f5ed1708672fc8f54ddeebe13a630c3eac"
+  },
+  {
+    "path": "enrichment.p-microsoft-copilot-tuning-and-frontier-tuning.note",
+    "owner": "p-microsoft-copilot-tuning-and-frontier-tuning",
+    "fingerprint": "8309045caa95394d854f4fd04bb4b4db16948866e0a8269cb434da01dadcc439"
+  },
+  {
+    "path": "enrichment.p-microsoft-fabric-horizondb.learn.title",
+    "owner": "p-microsoft-fabric-horizondb",
+    "fingerprint": "bdc390626982c56ba47aa405455fc4218d715dcb70fea6f8c8017a62411104ee"
+  },
+  {
+    "path": "enrichment.p-procurement-agent-supplier-communications.learn.title",
+    "owner": "p-procurement-agent-supplier-communications",
+    "fingerprint": "297972e17607cd4bed69db4ec05d7fc4bb8fe1a83d9320fbd9acf9b43aa81c9f"
+  },
+  {
+    "path": "enrichment.p-runtime-protection-for-local-ai-agents.learn.title",
+    "owner": "p-runtime-protection-for-local-ai-agents",
+    "fingerprint": "0f528210ce0b2f78bb31a656fd6d36cd7ec7a52d05ae688f2f1d8b3768a22950"
+  },
+  {
+    "path": "enrichment.p-sales-development-agent.learn.title",
+    "owner": "p-sales-development-agent",
+    "fingerprint": "58e80b7b4486c861a6fec785936207800954aada8df377fc256837bab7af8556"
+  },
+  {
+    "path": "enrichment.p-salesforce-in-copilot.learn.title",
+    "owner": "p-salesforce-in-copilot",
+    "fingerprint": "3b8724d3ec7e6c002843e189afa794f3cd55de4c03f88a0c2b02fb1ab5ae5dc7"
+  },
+  {
+    "path": "enrichment.p-scheduling-operations-agent.learn.title",
+    "owner": "p-scheduling-operations-agent",
+    "fingerprint": "7dc63578207d24faa3f72dea2cba8b164c8dc9d0bd34ae2d9098f8372f9f2787"
+  },
+  {
+    "path": "enrichment.p-workforce-insights-agent.highlights.1",
+    "owner": "p-workforce-insights-agent",
+    "fingerprint": "fb81cd55d30a454f08ab98c79763883347fe47a5f40ec25f2f5cbe0742297b1e"
+  },
+  {
+    "path": "releaseSources.apps.scope",
+    "owner": "source-navigation",
+    "fingerprint": "91cb4c5f7c60c3b2bc10b386e71162c8843905b5393f51076fc99db7b34eca63"
+  },
+  {
+    "path": "releaseSources.fabric.scope",
+    "owner": "source-navigation",
+    "fingerprint": "3e96004b0238a3ecefb80d2fc17378f1c266bb4f15a1b63bd63c265b4113b6cc"
+  },
+  {
+    "path": "releaseSources.security.scope",
+    "owner": "source-navigation",
+    "fingerprint": "ba758a986922b82ed498550585a88c682a1958f90bc3e44321f7364623c4fe49"
+  },
+  {
+    "path": "reviews.p-account-reconciliation-agent.scope",
+    "owner": "p-account-reconciliation-agent",
+    "fingerprint": "3ec3b5c9e188bb7c3ee6cd7f94cfa33e35088d503a9c7beb7f3bcb17197bd412"
+  },
+  {
+    "path": "reviews.p-account-reconciliation-agent.status",
+    "owner": "p-account-reconciliation-agent",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "reviews.p-agent-grid.scope",
+    "owner": "p-agent-grid",
+    "fingerprint": "e15149c90915c417dfcfb7b287220d24b65e1edf622d10383c67c10936cae0b3"
+  },
+  {
+    "path": "reviews.p-agent-grid.status",
+    "owner": "p-agent-grid",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "reviews.p-agent-sandbox-extension-for-aks.scope",
+    "owner": "p-agent-sandbox-extension-for-aks",
+    "fingerprint": "412050d5df38f4687b30ecefd61a968628e1cb942751b235cbf3b841b068e26c"
+  },
+  {
+    "path": "reviews.p-agent-sandbox-extension-for-aks.status",
+    "owner": "p-agent-sandbox-extension-for-aks",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "reviews.p-autonomous-agents-and-agent-accounts.scope",
+    "owner": "p-autonomous-agents-and-agent-accounts",
+    "fingerprint": "b5c9351e1e5758218fe77b86ed9b72184385e8484b9b30ff982838e6d2331a7f"
+  },
+  {
+    "path": "reviews.p-autonomous-agents-and-agent-accounts.status",
+    "owner": "p-autonomous-agents-and-agent-accounts",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "reviews.p-azure-ai-content-safety.scope",
+    "owner": "p-azure-ai-content-safety",
+    "fingerprint": "41ba036d05d129944ab35d66d96f533d9ec764cd02b106bfc3ed29194d8066fb"
+  },
+  {
+    "path": "reviews.p-azure-policy-built-in-definitions-for-foundry.scope",
+    "owner": "p-azure-policy-built-in-definitions-for-foundry",
+    "fingerprint": "38d241cbded06939a6b54cac180d3e30d56fb8d489145485005e8792b3a8a683"
+  },
+  {
+    "path": "reviews.p-case-management-agent.scope",
+    "owner": "p-case-management-agent",
+    "fingerprint": "fd372bff8b4dea0fb776c1f6a8ac5185995cc2639988a8c32d9b75968c516665"
+  },
+  {
+    "path": "reviews.p-computer-use.scope",
+    "owner": "p-computer-use",
+    "fingerprint": "1b8a8704edd3d04b2d31d2e4ffbeaadbf744c3fbeb3188c2d08779790bd08051"
+  },
+  {
+    "path": "reviews.p-confidential-computing-for-ai.scope",
+    "owner": "p-confidential-computing-for-ai",
+    "fingerprint": "91d1e19f48849a3597acac6d97ecff8a73526be71a784f97ec767d019635187e"
+  },
+  {
+    "path": "reviews.p-copilot-studio-mcp-server-for-vs-code-github-copilot-cli.scope",
+    "owner": "p-copilot-studio-mcp-server-for-vs-code-github-copilot-cli",
+    "fingerprint": "db6251c07a1dca82494b23619e3351fd675b69772f1cd32a7b546e1da80ffec3"
+  },
+  {
+    "path": "reviews.p-custom-engine-agents-for-microsoft-365.scope",
+    "owner": "p-custom-engine-agents-for-microsoft-365",
+    "fingerprint": "cde7b4984eb5e1ecf45ab5fccedabf1a21a0e52f225cccde7b2889da2392661b"
+  },
+  {
+    "path": "reviews.p-customer-conversation-harness.scope",
+    "owner": "p-customer-conversation-harness",
+    "fingerprint": "bab32a54bcbe4a8c0087e5eadda57a255649858346963233e0f3ecc03e8159de"
+  },
+  {
+    "path": "reviews.p-customer-conversation-harness.status",
+    "owner": "p-customer-conversation-harness",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "reviews.p-customer-insights-journeys-agents-and-copilot.scope",
+    "owner": "p-customer-insights-journeys-agents-and-copilot",
+    "fingerprint": "1f8a789c7dfec54a195ed9cb6b1e0c5def19d11bf4c9a5e6bbd05539efe0ade5"
+  },
+  {
+    "path": "reviews.p-customer-knowledge-management-agent.scope",
+    "owner": "p-customer-knowledge-management-agent",
+    "fingerprint": "988ac53030930940cfb4667c8ec3994e5a01307272c72ea97a0d62036ee42ae7"
+  },
+  {
+    "path": "reviews.p-expense-agent-time-and-expense-agent.scope",
+    "owner": "p-expense-agent-time-and-expense-agent",
+    "fingerprint": "a12b1f38efbf7b79513ce75a7667a3e6c9e0d68aa3af5f743eb6d61631e69e74"
+  },
+  {
+    "path": "reviews.p-fabric-data-engineering-data-engineering-agent.scope",
+    "owner": "p-fabric-data-engineering-data-engineering-agent",
+    "fingerprint": "74275d2a95f0de12587f9309e9d4c2a66a0fec4a3550f97e9b50ff53d20869d7"
+  },
+  {
+    "path": "reviews.p-fabric-data-engineering-data-engineering-agent.status",
+    "owner": "p-fabric-data-engineering-data-engineering-agent",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "reviews.p-fabric-iq-ontology.scope",
+    "owner": "p-fabric-iq-ontology",
+    "fingerprint": "a6432f1d253962106056eeb9a8a9cbbee6b61c2be03976fa966f90b5615a4875"
+  },
+  {
+    "path": "reviews.p-fabric-iq-ontology.status",
+    "owner": "p-fabric-iq-ontology",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "reviews.p-fabric-real-time-intelligence-operations-agents.scope",
+    "owner": "p-fabric-real-time-intelligence-operations-agents",
+    "fingerprint": "a758ac2d910524db9263fab8c48090fd68802b82985886de7c2dc53ee4558ac7"
+  },
+  {
+    "path": "reviews.p-field-service-capabilities-in-service-agent.scope",
+    "owner": "p-field-service-capabilities-in-service-agent",
+    "fingerprint": "0742aa942acf3003251b0f43219c3f72edfdce7d230c274cb5ae3e0338adac27"
+  },
+  {
+    "path": "reviews.p-field-service-capabilities-in-service-agent.status",
+    "owner": "p-field-service-capabilities-in-service-agent",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "reviews.p-foundry-agent-service-memory.scope",
+    "owner": "p-foundry-agent-service-memory",
+    "fingerprint": "80d5693c655395881c401f9f381095cf8a27d2904b85d9b74c8b40b79621eb0a"
+  },
+  {
+    "path": "reviews.p-foundry-agent-service-memory.status",
+    "owner": "p-foundry-agent-service-memory",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "reviews.p-foundry-guardrails-and-controls.scope",
+    "owner": "p-foundry-guardrails-and-controls",
+    "fingerprint": "49fdfb11aa59dbc96ee4d67a2b8c5cd8dcf15f7bb89578a2cd8ccc680fc6afee"
+  },
+  {
+    "path": "reviews.p-foundry-tool-catalog-and-toolboxes.also.0.title",
+    "owner": "p-foundry-tool-catalog-and-toolboxes",
+    "fingerprint": "bb02b8a5fe01bb066fbc4f0e922c2a0188dac8a780187928fc04b4fcfcd316b3"
+  },
+  {
+    "path": "reviews.p-foundry-tool-catalog-and-toolboxes.scope",
+    "owner": "p-foundry-tool-catalog-and-toolboxes",
+    "fingerprint": "ed1990e982d840e50efa3f209c9da3c15538565c83136154a0ddba56d032285d"
+  },
+  {
+    "path": "reviews.p-github-advanced-security-with-copilot-autofix-and-secret-scanning.scope",
+    "owner": "p-github-advanced-security-with-copilot-autofix-and-secret-scanning",
+    "fingerprint": "281e801dc65bead60c9c076e684da28fec13cea0c5e91b2c6a3e6711e2838396"
+  },
+  {
+    "path": "reviews.p-github-copilot-app-desktop.changes.0.summary",
+    "owner": "p-github-copilot-app-desktop",
+    "fingerprint": "f24fbeb0a53f7a448ae0b166d0bca63beb828921f4f8bb950f81059deab0b9a6"
+  },
+  {
+    "path": "reviews.p-github-copilot-app-desktop.changes.0.title",
+    "owner": "p-github-copilot-app-desktop",
+    "fingerprint": "89815d340cdc1351e796f77cbc2fffaa0af49b0e9bb547d92ec946153ddb3f8e"
+  },
+  {
+    "path": "reviews.p-github-copilot-app-desktop.scope",
+    "owner": "p-github-copilot-app-desktop",
+    "fingerprint": "1b10f1f888c019ded5493f6d25e04a89e19828801dcc2c1aac4bfac61d057849"
+  },
+  {
+    "path": "reviews.p-insider-risk-management-for-ai-and-agents.scope",
+    "owner": "p-insider-risk-management-for-ai-and-agents",
+    "fingerprint": "aaa695c2eef12c46ac3cbb145431a5ab450844617da9fed787bc3b18f398d4c3"
+  },
+  {
+    "path": "reviews.p-insider-risk-management-for-ai-and-agents.status",
+    "owner": "p-insider-risk-management-for-ai-and-agents",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "reviews.p-mcp-connectors-and-plugins-in-github-copilot.scope",
+    "owner": "p-mcp-connectors-and-plugins-in-github-copilot",
+    "fingerprint": "2927187758643fc3cf78ff5fae1645fd05444ee70de8c25f61ec3956a13dd9d0"
+  },
+  {
+    "path": "reviews.p-mcp-connectors-and-plugins-in-github-copilot.title",
+    "owner": "p-mcp-connectors-and-plugins-in-github-copilot",
+    "fingerprint": "ed8ab08b7f8cd30065a1c25b5c5c92c19f22329be1aa409d6a26ccfc82eb7235"
+  },
+  {
+    "path": "reviews.p-mcp-server-governance.scope",
+    "owner": "p-mcp-server-governance",
+    "fingerprint": "1efba36fe21edf56718490eeeeb12d032f170bde15f8134c4587ccfdc490eeae"
+  },
+  {
+    "path": "reviews.p-microsoft-copilot-code.scope",
+    "owner": "p-microsoft-copilot-code",
+    "fingerprint": "411daac2b9aff68bb608fdb34642fbde6abf4bf6e8378391c0d7e1e8660e38eb"
+  },
+  {
+    "path": "reviews.p-microsoft-copilot-harness.scope",
+    "owner": "p-microsoft-copilot-harness",
+    "fingerprint": "bb34549f2f377ec3afd3a36083fbeb9d7224e9dadf136639f449786041b969ae"
+  },
+  {
+    "path": "reviews.p-microsoft-copilot-in-viva-insights.scope",
+    "owner": "p-microsoft-copilot-in-viva-insights",
+    "fingerprint": "7ac221d0185b46b3721386b81ebfdc27c869b468de9e77f843b6b0cc4e1c51fb"
+  },
+  {
+    "path": "reviews.p-microsoft-copilot-tuning-and-frontier-tuning.scope",
+    "owner": "p-microsoft-copilot-tuning-and-frontier-tuning",
+    "fingerprint": "e3ec532a8849055e9f7c210cfd2711484f58bebdc4c5f8312c51a7c8122b8b73"
+  },
+  {
+    "path": "reviews.p-microsoft-fabric-horizondb.scope",
+    "owner": "p-microsoft-fabric-horizondb",
+    "fingerprint": "aece0717ba46510ef0c0f1c94093e76d76a3659dd60398b9e26023ba6a16b687"
+  },
+  {
+    "path": "reviews.p-microsoft-fabric-horizondb.status",
+    "owner": "p-microsoft-fabric-horizondb",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "reviews.p-microsoft-purview-protection-policies-for-fabric.scope",
+    "owner": "p-microsoft-purview-protection-policies-for-fabric",
+    "fingerprint": "c1ff4af18af2ce13e345fafbe0d5724c47278f3d9bebc3bf7bfbb2c38c32d03b"
+  },
+  {
+    "path": "reviews.p-microsoft-security-copilot-and-its-agents.scope",
+    "owner": "p-microsoft-security-copilot-and-its-agents",
+    "fingerprint": "0e78095df32372fec4596ca06c2738d4b507a6149e92424cf2d4bdf0ba9d7e2a"
+  },
+  {
+    "path": "reviews.p-microsoft-work-iq-api.scope",
+    "owner": "p-microsoft-work-iq-api",
+    "fingerprint": "a5f2a2550b4c61d3daadd0a2a36c7aa77c7ac21fd6746094eded95ac53ad0efc"
+  },
+  {
+    "path": "reviews.p-other-dynamics-365-sales-agents.scope",
+    "owner": "p-other-dynamics-365-sales-agents",
+    "fingerprint": "55b77b380c657037e4fd37fef97209c66eb5515a22b887cd397c310c8c782540"
+  },
+  {
+    "path": "reviews.p-payables-agent.scope",
+    "owner": "p-payables-agent",
+    "fingerprint": "483b2612ee4d647e4d9c1d01557fd777135a8a8816e4b787b4ed61c57af99497"
+  },
+  {
+    "path": "reviews.p-power-platform-inventory.also.0.title",
+    "owner": "p-power-platform-inventory",
+    "fingerprint": "b3d650057936265e81ca6a83cc634ca7414b1987a50ff3c90a3814ef5fb737d3"
+  },
+  {
+    "path": "reviews.p-power-platform-inventory.scope",
+    "owner": "p-power-platform-inventory",
+    "fingerprint": "8d8b5f700beabf59f0a858e7340f3804ddaf342f0d085b61aa52539c799ce4aa"
+  },
+  {
+    "path": "reviews.p-power-platform-security-overview.scope",
+    "owner": "p-power-platform-security-overview",
+    "fingerprint": "eec4759c170d560c7ee74957dfc779e768fbd2523dfb810e63891ffb2aea1e45"
+  },
+  {
+    "path": "reviews.p-procurement-agent-supplier-communications.scope",
+    "owner": "p-procurement-agent-supplier-communications",
+    "fingerprint": "3c32d0a6bf7ab65593a1f49fc866739aa0808bdace30d03506a9edb41f8c67d2"
+  },
+  {
+    "path": "reviews.p-procurement-agent-supplier-communications.status",
+    "owner": "p-procurement-agent-supplier-communications",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "reviews.p-recall.scope",
+    "owner": "p-recall",
+    "fingerprint": "a158beadb5f432509987bb530b8c62b477c247542b919bcbe4334aa89b722d5d"
+  },
+  {
+    "path": "reviews.p-recall.status",
+    "owner": "p-recall",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "reviews.p-runtime-protection-for-local-ai-agents.scope",
+    "owner": "p-runtime-protection-for-local-ai-agents",
+    "fingerprint": "61c01167cf694375409e7452193e4295c50f5b9e7f0089774573327298c61288"
+  },
+  {
+    "path": "reviews.p-runtime-protection-for-local-ai-agents.status",
+    "owner": "p-runtime-protection-for-local-ai-agents",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "reviews.p-sales-development-agent.scope",
+    "owner": "p-sales-development-agent",
+    "fingerprint": "9b4a203288e6b7ae96deb8e6bcabb0189c04b2dcbc3832595d7aadac17304055"
+  },
+  {
+    "path": "reviews.p-salesforce-in-copilot.scope",
+    "owner": "p-salesforce-in-copilot",
+    "fingerprint": "44e5951aad0456baedbfdeac9bb5abefc8cd8cdebc3a3e19b3b7a43b09e83003"
+  },
+  {
+    "path": "reviews.p-salesforce-in-copilot.status",
+    "owner": "p-salesforce-in-copilot",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "reviews.p-scheduling-operations-agent.scope",
+    "owner": "p-scheduling-operations-agent",
+    "fingerprint": "3b440d72ff29c44eef4c5206020a84c0a0fad1de2545d6309c831a243cdb6854"
+  },
+  {
+    "path": "reviews.p-scheduling-operations-agent.status",
+    "owner": "p-scheduling-operations-agent",
+    "fingerprint": "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
+  },
+  {
+    "path": "reviews.p-security-copilot-agents-in-purview.scope",
+    "owner": "p-security-copilot-agents-in-purview",
+    "fingerprint": "b78a124cd802c690ac8503e0777d9bef7e5aed5d7c3e4a84c44ea5a6fef7c87f"
+  },
+  {
+    "path": "reviews.p-sentinel-for-agentic-security.scope",
+    "owner": "p-sentinel-for-agentic-security",
+    "fingerprint": "5af9d8f2eab45661267988b9ffe1a84d97a9e7b929d1b0542bae8389aacd553a"
+  },
+  {
+    "path": "reviews.p-third-party-coding-agents-on-github-agent-hq.scope",
+    "owner": "p-third-party-coding-agents-on-github-agent-hq",
+    "fingerprint": "bca9cd06486736dd229cdb3b838f4f8008223b611d2b3230cc36d4255e84bfb6"
+  },
+  {
+    "path": "reviews.p-workforce-insights-agent.scope",
+    "owner": "p-workforce-insights-agent",
+    "fingerprint": "14bffe68309a2a9399db3f7dffd29376049975fef08732346b76f3ae0ccddacc"
+  },
+  {
+    "path": "roadmap.items.p-dynamics-365-erp-apps-plugin-for-copilot-cowork.note",
+    "owner": "p-dynamics-365-erp-apps-plugin-for-copilot-cowork",
+    "fingerprint": "8c9f9eabc8a006c633cca1fa44c82545cd35a4a8047179e347f5c8350d67a12d"
+  },
+  {
+    "path": "roadmap.items.p-intelligent-call-delegation.note",
+    "owner": "p-intelligent-call-delegation",
+    "fingerprint": "3625283718f4f3567828f7eba68507434d499f6581ba4149a9261ce98524d72a"
+  },
+  {
+    "path": "roadmap.items.p-microsoft-copilot-harness.note",
+    "owner": "p-microsoft-copilot-harness",
+    "fingerprint": "779845e983779494e168cba4331e259d8f22396749fcbfb048f3069a757099cc"
+  },
+  {
+    "path": "roadmap.items.p-microsoft-copilot-tuning-and-frontier-tuning.note",
+    "owner": "p-microsoft-copilot-tuning-and-frontier-tuning",
+    "fingerprint": "e7ffcf47d3fef71cdba07cd4838c8b6c3b0da6e1feb63189eb5aa3abbaffde94"
+  },
+  {
+    "path": "roadmap.items.p-microsoft-iq.note",
+    "owner": "p-microsoft-iq",
+    "fingerprint": "9d4dce4bbd62d8daae192b7b8c51e2b8e6b32a4719b770552ef2233a8e79a70e"
+  },
+  {
+    "path": "roadmap.records.487836.preview",
+    "owner": "487836",
+    "fingerprint": "97aacfb8fa524f4157056b164260a67170ae0b8b0db52c57d5db25f9544a5a07"
+  },
+  {
+    "path": "roadmap.records.503955.preview",
+    "owner": "503955",
+    "fingerprint": "3475fba034e09f9e1b7f918f88b142c577d831ea051056eccdf298d7a7115ead"
+  },
+  {
+    "path": "roadmap.records.552589.preview",
+    "owner": "552589",
+    "fingerprint": "80bb76ee49e4311e5889af598261ba2970da271a00cf9ee941795c474ed66f4a"
+  },
+  {
+    "path": "roadmap.records.562221.preview",
+    "owner": "562221",
+    "fingerprint": "03b60d0a544a12ba79fe796191d734d6360337ca4c928f9fd2a8084f58386d50"
+  },
+  {
+    "path": "roadmap.records.562222.preview",
+    "owner": "562222",
+    "fingerprint": "5bff3858078d4f7fb7bca041efe63f5d2545f710426aada0d411f2842e712668"
+  },
+  {
+    "path": "roadmap.records.567315.preview",
+    "owner": "567315",
+    "fingerprint": "b61370e4075604a892de71e93d48b5550b020ec626d60259f8f70b3bff29535f"
+  },
+  {
+    "path": "roadmap.records.570673.preview",
+    "owner": "570673",
+    "fingerprint": "b61370e4075604a892de71e93d48b5550b020ec626d60259f8f70b3bff29535f"
+  },
+  {
+    "path": "roadmap.records.570870.preview",
+    "owner": "570870",
+    "fingerprint": "05e01bd602cd4d89d1e4f3f0243cf6a1b1b132f0c0183008542d6d381ba87de6"
+  },
+  {
+    "path": "roadmap.records.571884.preview",
+    "owner": "571884",
+    "fingerprint": "5bff3858078d4f7fb7bca041efe63f5d2545f710426aada0d411f2842e712668"
+  },
+  {
+    "path": "roadmap.records.576272.preview",
+    "owner": "576272",
+    "fingerprint": "05e01bd602cd4d89d1e4f3f0243cf6a1b1b132f0c0183008542d6d381ba87de6"
+  },
+  {
+    "path": "roadmap.records.576838.preview",
+    "owner": "576838",
+    "fingerprint": "383eb859abccbfc4f33ef694d899c53e722bde6b6c54e6ffc3ca171476672f15"
+  },
+  {
+    "path": "roadmap.records.576851.preview",
+    "owner": "576851",
+    "fingerprint": "03b60d0a544a12ba79fe796191d734d6360337ca4c928f9fd2a8084f58386d50"
+  },
+  {
+    "path": "roadmap.records.577548.preview",
+    "owner": "577548",
+    "fingerprint": "05e01bd602cd4d89d1e4f3f0243cf6a1b1b132f0c0183008542d6d381ba87de6"
+  },
+  {
+    "path": "roadmap.records.579889.preview",
+    "owner": "579889",
+    "fingerprint": "05e01bd602cd4d89d1e4f3f0243cf6a1b1b132f0c0183008542d6d381ba87de6"
+  },
+  {
+    "path": "roadmap.records.580869.preview",
+    "owner": "580869",
+    "fingerprint": "05e01bd602cd4d89d1e4f3f0243cf6a1b1b132f0c0183008542d6d381ba87de6"
+  }
+]

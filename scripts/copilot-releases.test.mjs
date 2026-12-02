@@ -36,7 +36,9 @@ test("only exact, verified lifecycle evidence updates catalog labels", () => {
       product.status,
       review?.verdict === "verified"
         ? review.status
-        : byId.get(product.id).status,
+        : review && byId.get(product.id).status === "preview"
+          ? "nostatus"
+          : byId.get(product.id).status,
       product.id
     );
   }
@@ -45,7 +47,7 @@ test("only exact, verified lifecycle evidence updates catalog labels", () => {
   assert.equal(statuses["p-github-copilot-cli"], "ga");
   assert.equal(statuses["p-computer-use"], "ga");
   assert.equal(statuses["p-github-copilot-app-desktop"], "ga");
-  assert.equal(statuses["p-microsoft-copilot-harness"], "preview");
+  assert.equal(statuses["p-microsoft-copilot-harness"], "ga");
   assert.equal(statuses["p-customer-conversation-harness"], "preview");
   const firstPass = structuredClone(after);
   applyReleaseReviews(updated);
@@ -59,11 +61,14 @@ test("review records and source mappings reference current exact catalog IDs", (
   const statuses = new Set(catalog.statuses.map(status => status.id));
   for (const [id, review] of Object.entries(releaseReviews)) {
     assert.ok(byId.has(id), id);
-    assert.ok(["verified", "mixed"].includes(review.verdict), id);
+    assert.ok(["verified", "mixed", "unresolved"].includes(review.verdict), id);
     assert.ok(review.title && review.scope, id);
     assert.ok(safeReleaseUrl(review.url), id);
-    assert.ok(review.published <= releasesChecked, id);
-    assert.doesNotThrow(() => formatReleaseDate(review.published));
+    assert.ok(review.checked <= releasesChecked, id);
+    for (const date of [review.published, review.modified].filter(Boolean)) {
+      assert.ok(date <= review.checked, id);
+      assert.doesNotThrow(() => formatReleaseDate(date));
+    }
     if (review.verdict === "verified") {
       assert.ok(statuses.has(review.status), id);
     } else {
@@ -110,7 +115,7 @@ test("change-source coverage never implies lifecycle confirmation", () => {
     sourcesForProduct("p-azure-sre-agent", "f-azure-ai-data-and-compute")[0],
     releaseSources.sre
   );
-  assert.equal(releaseReviews["p-azure-cosmos-db"], undefined);
+  assert.equal(releaseReviews["p-azure-cosmos-db"].status, "ga");
 });
 
 test("official evidence links require HTTPS and exact credential-free hosts", () => {
@@ -165,9 +170,9 @@ test("app snapshot includes dated app changes without relabeling previews as GA"
   assert.match(ignite.summary, /Cloud sessions are unavailable/);
   assert.match(changes[0].title, /public preview/);
   assert.match(html, /Not reverified in this refresh/);
-  assert.match(html, /PARTIAL lifecycle refresh/);
+  assert.match(html, /inventory coverage is not availability confirmation/);
   assert.ok(
-    html.indexOf("applyReleaseReviews(catalog)") <
+    html.indexOf("applyReleaseReviews(catalog, enrichment)") <
       html.indexOf("const statusTotals")
   );
 });

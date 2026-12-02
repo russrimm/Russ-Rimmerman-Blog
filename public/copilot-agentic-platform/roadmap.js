@@ -1,4 +1,10 @@
 // Timing is a roadmap forecast, not an observed rollout/completion date.
+export const roadmapStatus = Object.freeze({
+  Launched: "ga",
+  "Rolling out": "rolling",
+  "In development": "development",
+});
+
 export const roadmap = {
   checked: "2026-12-01",
   source: "https://www.microsoft.com/releasecommunications/api/v2/m365/rss",
