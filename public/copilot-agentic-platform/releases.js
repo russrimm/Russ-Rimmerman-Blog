@@ -237,15 +237,6 @@ const priorReleaseReviews = {
     scope:
       "Computer use for agents and agent flows on the standard harness. Standalone tools and computer use on the Microsoft Copilot harness have separate preview or roadmap timing.",
   },
-  "p-customer-conversation-harness": {
-    verdict: "verified",
-    status: "preview",
-    published: "2026-10",
-    title: "Copilot Studio: October 2026 Customer Conversation harness preview",
-    url: `${studioNotes}#october-2026`,
-    scope:
-      "The Customer Conversation harness. Live contact-center connection has separate portal prerequisites.",
-  },
   "p-autonomous-agents-and-agent-accounts": {
     verdict: "verified",
     status: "preview",

@@ -68,8 +68,8 @@ test("every Preview field has an explicit, fingerprinted coverage disposition", 
   );
   assert.equal(report.rawPreviewBadges, 54);
   assert.deepEqual(report.badgeDispositions, {
-    preview: 15,
-    ga: 19,
+    preview: 14,
+    ga: 20,
     nostatus: 20,
   });
   assert.deepEqual(report.unaccounted, []);

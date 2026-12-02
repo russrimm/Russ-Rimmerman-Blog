@@ -184,13 +184,32 @@ export const previewReviews = {
       },
     ],
   },
-  "p-customer-conversation-harness": doc(
-    `${studio}whats-new#october-2026`,
-    "2026-11-12",
-    "verified",
-    "The October release notes explicitly introduce the Customer Conversation harness in preview. Roadmap 575277 is a narrower Contact Center Admin Center creation capability and is still In development; its November forecast does not confirm whole-harness GA.",
-    "preview"
-  ),
+  "p-customer-conversation-harness": {
+    verdict: "verified",
+    status: "ga",
+    checked: previewChecked,
+    published: "2026-11-18",
+    title:
+      "Microsoft Ignite 2026: Customer Conversation harness generally available",
+    url: "https://www.microsoft.com/en-us/copilot/blog/copilot-studio/build-and-manage-business-processes-with-microsoft-copilot-studio/",
+    scope:
+      "The November 18, 2026 Microsoft Ignite post on Copilot Studio says the customer conversation harness is now generally available for customer-facing voice and chat, and Microsoft Contact Center Intelligence reached general availability the same day. The October 2026 release notes announced the harness in preview, which predates this statement, and the current Learn overview and harness comparison pages carry no preview label. This harness is separate from the Microsoft Copilot harness. The Contact Center Intelligence announcement lists per-agent model choice as coming soon, and connecting an agent to a live contact center is done in the Microsoft Contact Center Intelligence portal. Roadmap 575277 covers a narrower capability, Contact Center Admin Center users creating Contact Center Intelligence agents, is still In development, and does not change this status.",
+    also: [
+      {
+        title:
+          "November 18, 2026: Microsoft Contact Center Intelligence is generally available",
+        url: "https://www.microsoft.com/en-us/dynamics-365/blog/it-professional/2026/11/18/microsoft-contact-center-intelligence-now-generally-available-transform-customer-interactions/",
+      },
+      {
+        title: "Customer Conversation harness overview",
+        url: "https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview-customer-conversation",
+      },
+      {
+        title: "October 2026 release notes: preview launch",
+        url: "https://learn.microsoft.com/en-us/microsoft-copilot-studio/whats-new#october-2026",
+      },
+    ],
+  },
   "p-autonomous-agents-and-agent-accounts": doc(
     `${studio}whats-new#october-2026`,
     "2026-11-12",
