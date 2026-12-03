@@ -1,5 +1,11 @@
 ---
-import { NAV_LINKS, SITE_TAGLINE, SITE_TITLE, SOCIALS } from "@/consts";
+import {
+  NAV_LINKS,
+  PLATFORM_CHART,
+  SITE_TAGLINE,
+  SITE_TITLE,
+  SOCIALS,
+} from "@/consts";
 import ThemeToggle from "./ThemeToggle.astro";
 import { Image } from "astro:assets";
 import headshot from "@/assets/author/headshot.jpg";
@@ -32,14 +38,14 @@ const isActive = (href: string) =>
       <span class="hidden flex-col whitespace-nowrap sm:flex">
         <span class="leading-tight">{SITE_TITLE}</span>
         <span
-          class="text-ink-500 dark:text-ink-400 text-xs leading-tight font-normal"
+          class="text-ink-500 dark:text-ink-400 text-xs leading-tight font-normal lg:hidden"
         >
           {SITE_TAGLINE}
         </span>
       </span>
     </a>
 
-    <div class="flex shrink-0 items-center gap-1 sm:gap-2">
+    <div class="flex shrink-0 items-center gap-1 sm:gap-2 lg:gap-1">
       <ul class="hidden items-center gap-1 lg:flex">
         {
           NAV_LINKS.map(link => (
@@ -48,7 +54,7 @@ const isActive = (href: string) =>
                 href={link.href}
                 aria-current={isActive(link.href) ? "page" : undefined}
                 class:list={[
-                  "rounded-lg px-3 py-2 text-sm font-medium transition",
+                  "rounded-lg px-2.5 py-2 text-sm font-medium transition",
                   isActive(link.href)
                     ? "text-azure-600 dark:text-azure-400"
                     : "text-ink-600 hover:text-azure-600 dark:text-ink-300 dark:hover:text-azure-400",
@@ -60,6 +66,30 @@ const isActive = (href: string) =>
           ))
         }
       </ul>
+
+      <a
+        href={PLATFORM_CHART.href}
+        aria-label={PLATFORM_CHART.description}
+        title={PLATFORM_CHART.description}
+        class="border-azure-200 bg-azure-50 text-azure-700 hover:border-azure-400 hover:bg-azure-100 focus-visible:ring-azure-500/40 dark:border-azure-800 dark:bg-azure-950/60 dark:text-azure-300 dark:hover:border-azure-600 dark:hover:bg-azure-900/60 hidden h-10 items-center gap-1.5 rounded-lg border px-3 text-sm font-semibold whitespace-nowrap transition focus-visible:ring-2 md:inline-flex lg:ml-1"
+      >
+        <svg
+          class="h-4 w-4 shrink-0"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+          <path d="M14 17.5h7M17.5 14v7"></path>
+        </svg>
+        <span>{PLATFORM_CHART.label}</span>
+      </a>
 
       <a
         href={SOCIALS.github}
@@ -199,6 +229,29 @@ const isActive = (href: string) =>
           </li>
         ))
       }
+      <li class="pt-2 md:hidden">
+        <a
+          href={PLATFORM_CHART.href}
+          class="border-azure-200 bg-azure-50 text-azure-700 hover:bg-azure-100 dark:border-azure-800 dark:bg-azure-950/60 dark:text-azure-300 dark:hover:bg-azure-900/60 flex items-center gap-2 rounded-lg border px-3 py-2.5 text-base font-semibold transition"
+        >
+          <svg
+            class="h-4 w-4 shrink-0"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <path d="M14 17.5h7M17.5 14v7"></path>
+          </svg>
+          {PLATFORM_CHART.description}
+        </a>
+      </li>
       <li class="border-ink-200 dark:border-ink-800 mt-2 border-t pt-2">
         <a
           href={SOCIALS.github}
