@@ -25,6 +25,14 @@ export const NAV_LINKS = [
   { href: "/contact/", label: "Contact" },
 ];
 
+// Standalone interactive chart (public/copilot-agentic-platform). It is
+// promoted as a header button rather than a regular text link.
+export const PLATFORM_CHART = {
+  href: "/copilot-agentic-platform/",
+  label: "Platform chart",
+  description: "Explore the Microsoft Copilot and Agentic Platform chart",
+};
+
 // Giscus comments configuration.
 // Values sourced from the GitHub API for russrimm/Russ-Rimmerman-Blog
 // (public repo with Discussions enabled and the "Comments" category).
