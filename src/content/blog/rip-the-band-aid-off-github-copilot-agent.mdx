@@ -53,7 +53,7 @@ included, no-code is quickly becoming easier than low-code, and anyone can build
 it now if they ask for what they want and have four basics down: skills, model
 selection, worktrees, and GitHub (each explained below). If "I'm not a coder"
 has been your reason to wait, rip that Band-Aid off. The rest of this post
-covers the app, how it came to be, and those four basics.
+covers the app and those four basics.
 
 This post is written for someone who has never written code. Any word with a
 dotted underline is one you can hover over, or tap on a phone, for a
@@ -89,58 +89,15 @@ once.
 />
 
 TestPilot lives in a private repository, so I'm not linking it. This post shows
-what it does and how it came about rather than how it's wired.
+what it does rather than how it's wired.
 
-## How it came to be
-
-I never wrote a spec. I wrote the next sentence. The main
-<Term def="The message you type to tell an AI what you want.">prompts</Term>
-that took the app from that first sentence to a released, documented, monitored
-version in one evening were these. I've fixed capitalization and punctuation here
-and in the first one above, and the words are mine:
-
-1. "I want real Copilot Studio custom agents spun up."
-2. "I want it to be 5 functional agents. No mock data now."
-3. "Include proof with screenshots that the data is not mock."
-4. "Trying to sign in to Copilot Studio gives 'failed to fetch'."
-5. "Show proof that there is no mock data, and then make sure it's cleaned up, checked into a GitHub repo, and released as v1."
-6. "Make sure to highlight and document any provable costs or cost estimates where possible, along with any gotchas to be aware of on the cost potentially fluctuating. For example, how Foundry and Copilot Studio billing come into play for each scenario."
-7. "Now deploy monitoring to monitor all agent activity with statistics, metrics, and visual indicators."
-
-Look at what's missing. No prompt names a file, a command, or a line of code. And
-several of them are the same asks you'd make of any software project, agent or
-not: proof the data is real, a clean release, a record of what it costs, a way to
-watch it run. That habit mattered more than anything technical. The last prompt
-produced this Monitoring tab:
+The Monitoring tab shows how the agents are doing: overall health, speed, and cost, plus a health check on every public data source they read from. Here is the first version from the first night.
 
 <Screenshot
   src={monitoring}
   alt="Bropilot's Monitoring tab with an all-systems-healthy banner, tiles for turns, success rate, latency, tool calls, AI credits, and tokens, a turns-over-time chart, and a table of live data sources with status, latency, and uptime."
   caption="The Monitoring tab from the first night: agent health, speed, and cost, plus a health check on every public data source."
 />
-
-By midnight the app also had a sixth specialist, Zero-Day Triage, and Mission
-Control. On Monday and Tuesday the same specialists showed up on Microsoft
-Foundry and in Copilot Studio, the Compare tab arrived, and I renamed the
-project. On Wednesday, November 11, version 1.12.0 added a way to see and change
-the
-<Term def="The AI engine that does the thinking inside an agent. You pick one from a list, and they differ in strength and cost.">model</Term>
-each agent uses.
-
-After that, every change followed the same pattern: describe the problem the way
-I'd tell a coworker, let Copilot fix it in its own
-<Term def="A second working copy of your project in its own folder, so a change can be built without touching your main copy.">worktree</Term>,
-and review the
-<Term def="A request to add one finished change to the main copy of a project, with a page where you review exactly what changed first.">pull request</Term>.
-Two examples, as I typed them:
-
-> The new model dropdown menu background and text color selection make it difficult to see the text on the background. It should be styled the same way other pulldowns throughout the portal are styled.
-
-> Even though I changed the Foundry agent to use a different model, when I clicked Compare, it still used the starting default model.
-
-The first became a fix that reuses the app's shared dropdown styling. The second
-became a fix that makes Compare use the model version I'd selected. Each shipped
-as its own pull request.
 
 ## Four kinds of agent, asked for the same way
 
@@ -290,85 +247,3 @@ plan, so GitHub is where their usage gets metered.
 
 Under all four sits the habit from that first evening: say what done looks like,
 and ask for proof.
-
-## Try it yourself
-
-Start with the smallest version of what you want: one page, one small app, or one
-agent reading public data, on your own computer. All you need is a GitHub
-account, and if you choose the Copilot SDK for an agent, it
-[works with Copilot Free for personal use](https://github.blog/changelog/2026-06-02-copilot-sdk-is-now-generally-available/).
-Save Foundry, which needs an Azure subscription, and Copilot Studio, which needs
-an environment, for after the first one works.
-
-1. [Install the GitHub Copilot app](https://docs.github.com/en/copilot/get-started/quickstart-copilot-app)
-   and sign in. Start a session in an empty folder, so nothing can be damaged by
-   mistake.
-2. Set the mode to
-   <Term def="A setting where Copilot writes out its plan first and waits for your approval before it changes anything.">Plan</Term>,
-   pick a model, and set Tool permissions to **Ask every time**, so Copilot stops
-   for your approval before each action. That's a lot of prompts, and the right
-   trade for a first build.
-3. Paste this template, filled in:
-
-   ```text
-   I'm not a developer. I want [what you want built: an app, a website, a report, an agent] that [one sentence: what it does, and for whom].
-
-   What success looks like:
-   1. [Something I can see or check, like "a one-page summary every Monday"]
-   2. [Something it must always include, like "a link to the source"]
-   3. [What it does when it isn't sure, like "says so instead of guessing"]
-
-   What it can touch: [the folder, file, or public data it may use]. Read-only.
-   What it must never do: [send messages, change settings, delete anything].
-   How I'll test it: [three things I'll try, with the results I expect].
-   Show me proof it works, and what it costs to run.
-
-   Use the current official documentation for anything you install or call, not
-   memory. Check what's already installed on this computer, and tell me before
-   you install anything. Ask me anything that's unclear before you write the
-   plan. Then build it and show me how to run it.
-   ```
-
-   If you want an agent, add one line: "Build it with the GitHub Copilot SDK."
-
-4. Read the plan before you approve it. Check it against your success list, and
-   approve when you could explain it to a coworker.
-
-My non-coder guide, [Coding with AI](/blog/vibe-coding-lessons/), covers why
-planning first pays off, and
-[Vibe Coding 99-101 for non-coders](/blog/vibe-code-your-blog-part-1-setup/)
-walks through setup for a blog, an app, or your own project.
-
-Three guardrails I'd keep for anything you build:
-
-- **Least access first, on public data.** Give it only the access the job needs,
-  and start with public or sample data. In TestPilot, the SDK agents can call
-  only their own data tools, and the app rejects anything else. Never use your
-  admin account, and keep passwords and keys out of the prompt.
-- **Treat what it reads as data, not orders.** Anything you build that reads web
-  pages, files, or feeds can pick up hidden instructions meant to fool an AI, a
-  trick called
-  <Term def="Hidden instructions placed in content that an AI reads, meant to make it do something you didn't ask for.">prompt injection</Term>.
-- **Review what it builds before anyone relies on it.** A review step caught a
-  real security hole in one of my apps, as I described in
-  [Coding with AI](/blog/vibe-coding-lessons/). TestPilot's agents also label
-  their answers informational and cite the source and the time of the data.
-
-When you move to Copilot Studio or Foundry, those platforms bring controls of
-their own:
-[data policies](https://learn.microsoft.com/en-us/microsoft-copilot-studio/admin-data-loss-prevention)
-in Copilot Studio and
-[guardrails](https://learn.microsoft.com/en-us/azure/foundry/guardrails/guardrails-overview)
-in Foundry, where agent guardrails are in preview. Ask your admin which apply to
-you.
-
-## Your next step
-
-Pick one thing you wish existed, a small app, a page, or an agent for a task you
-repeat every week, and write three sentences about what success looks like. Paste
-them into the template and read the plan Copilot hands back before you approve
-anything. If it works, the
-[customization quickstart](/blog/customizing-github-copilot-app-quickstart/)
-shows how to give Copilot standing instructions and skills, so the next thing
-starts out knowing how you work. And if you build something,
-[tell me what it does](/contact/). I'd like to see it.
