@@ -10,6 +10,10 @@ featured: false
 import Term from "@/components/Term.astro";
 import Screenshot from "@/components/Screenshot.astro";
 import compareRun from "@/assets/blog/testpilot-same-agent-four-platforms/compare-same-question.webp";
+import Figure from "@/components/Figure.astro";
+import figTestpilotAgentTopology from "@/assets/blog/testpilot-same-agent-four-platforms/figure-testpilot-agent-topology.webp";
+import figModelChangeVerification from "@/assets/blog/testpilot-same-agent-four-platforms/figure-model-change-verification.webp";
+import figComparisonEvidenceFlow from "@/assets/blog/testpilot-same-agent-four-platforms/figure-comparison-evidence-flow.webp";
 
 On November 10, I asked four agents the same question: how many magnitude 2 or
 larger earthquakes happened in the Permian Basin in the last 30 days? The
@@ -53,6 +57,12 @@ TestPilot is a web app with six specialist
 <Term def="An AI that does things instead of only answering questions: it looks things up, runs programs, and checks its own work.">agents</Term>
 and a coordinator. Each specialist answers from live public data, with no made-up
 numbers:
+
+<Figure
+  src={figTestpilotAgentTopology}
+  alt="TestPilot coordinates six specialist agents that retrieve live public data and run on four agent platforms."
+  caption="TestPilot uses the same live-data agent tasks to compare platform runs."
+/>
 
 | Agent | Answers questions about | Live data from |
 | --- | --- | --- |
@@ -126,6 +136,12 @@ configured, meaning the value stored on the agent. Asking an agent which model
 it is doesn't settle it either: the standard agent, configured as GPT-5 Chat,
 answered "GPT-4."
 
+<Figure
+  src={figModelChangeVerification}
+  alt="A model-change flow distinguishes confirmed Foundry model names from configured Copilot Studio values and verifies saved changes before reporting success."
+  caption="TestPilot verifies live cloud model changes before treating them as applied."
+/>
+
 To switch, open **Change model** on any agent and choose from that platform's
 live list of models. Then review the change and apply it. For the SDK agents,
 TestPilot saves a default for that agent. For Copilot Studio and Foundry, it
@@ -151,6 +167,12 @@ the others on its platform.
 - **A Monitoring tab.** It shows health, success rate, speed, tool errors,
   tokens, and AI credits for every agent, plus a health check on each public
   data source.
+
+<Figure
+  src={figComparisonEvidenceFlow}
+  alt="A comparison workflow links each agent answer to source evidence, platform-specific cost treatment, and shared monitoring metrics."
+  caption="Each result retains source evidence and clearly labels how its cost was derived."
+/>
 
 ## What it has shown so far
 
