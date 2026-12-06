@@ -4,36 +4,32 @@ heroImage: ../../assets/blog/testpilot-same-agent-four-platforms.webp
 heroAlt: "Editorial illustration representing Multi-Agent Platform Testing."
 description: "TestPilot sends one prompt to the same agent on four platforms, checks the answer against the source, and shows time, cost, and model."
 pubDate: 2026-12-03
+updatedDate: 2026-12-06
 tags: ["GitHub Copilot", "Agents", "Copilot Studio", "Microsoft Foundry", "AI"]
 draft: false
 featured: false
 ---
 
 import Term from "@/components/Term.astro";
-import Screenshot from "@/components/Screenshot.astro";
-import compareRun from "@/assets/blog/testpilot-same-agent-four-platforms/compare-same-question.webp";
 import Figure from "@/components/Figure.astro";
 import figTestpilotAgentTopology from "@/assets/blog/testpilot-same-agent-four-platforms/figure-testpilot-agent-topology.webp";
 import figModelChangeVerification from "@/assets/blog/testpilot-same-agent-four-platforms/figure-model-change-verification.webp";
 import figComparisonEvidenceFlow from "@/assets/blog/testpilot-same-agent-four-platforms/figure-comparison-evidence-flow.webp";
 
-On November 10, I asked four agents the same question: how many magnitude 2 or
-larger earthquakes happened in the Permian Basin in the last 30 days? The
-U.S. Geological Survey ("USGS") counted 157. Two agents answered 157. One
-answered 23. The fourth declined to give a number instead of guessing.
+I wanted to test the same agent on four platforms without retyping prompts or
+keeping a separate set of notes. That meant sending the same question at the same
+moment, checking the answer against a public source, and recording the model,
+time, and cost for each run. I built TestPilot to do that in one app.
 
-Same question, same minute, four platforms. I wanted to know why the answers
-differed, how long each took, what each cost, and which model was behind each
-one. Four browser tabs and a stopwatch can't tell you that, so I built an app
-that asks all four at once. It's called TestPilot.
+The same prompt isn't enough for a fair comparison. The agents must use identical
+models, too. This post explains the testing workflow, not results from runs that
+used different models.
 
 This post covers what TestPilot does and why I built it. How it got built, with
 GitHub Copilot and without me writing the code, is in
 [TestPilot, an agent testing and comparison tool](/blog/rip-the-band-aid-off-github-copilot-agent/).
 
-*Verified against Microsoft Learn on 2026-11-30. The results below come from my
-own runs on November 10. They're a small sample, and these products change
-quickly.*
+*Verified against Microsoft Learn on 2026-11-30.*
 
 ## Why I built it
 
@@ -71,7 +67,7 @@ numbers:
 | GitHub Issue Triage | Issues in a public repository | GitHub |
 | Zero-Day Triage | Which software vulnerabilities to patch first | Four public security feeds, including the Microsoft Security Response Center and the National Vulnerability Database |
 | Field Operations Weather Advisor | Weather alerts and go or no-go flags for field sites | National Weather Service and Open-Meteo |
-| Induced Seismicity Monitor | Earthquake activity in U.S. oil and gas basins | USGS |
+| Induced Seismicity Monitor | Earthquake activity in U.S. oil and gas basins | U.S. Geological Survey ("USGS") |
 | Grid & Market Analyst | Real-time power prices and load in New York | New York Independent System Operator |
 | Renewable Output Forecaster | Indicative solar and wind output | Open-Meteo |
 
@@ -108,7 +104,7 @@ TestPilot lives in a private
 <Term def="A project's folder plus the saved history of every change made to it.">repository</Term>,
 so I'm not linking it. This post shows what it does rather than how it's wired.
 
-## One question, four answers
+## One question across four platforms
 
 The Compare tab is the reason TestPilot exists. Pick an agent and it shows the
 original question plus two follow-ups written for that agent. You can edit any of
@@ -122,12 +118,6 @@ fetches the public source itself and scores the original question: correct,
 wrong, or declined to guess. Those checks are simple text matching, not a judge
 model, so treat a verdict as a reason to read the answer. The follow-up questions
 and any prompt you edit aren't scored.
-
-<Screenshot
-  src={compareRun}
-  alt="TestPilot's Compare tab, then still named Bropilot, with one Permian Basin earthquake question answered by four agents side by side. The Copilot SDK and Microsoft Foundry agents are marked Correct with 157 earthquakes, the standard harness agent is marked Wrong with 23, and the Microsoft Copilot harness agent is marked Declined to guess. A scorecard below lists time and cost for each."
-  caption="An early Compare run, from before I renamed the project, so the header still says Bropilot. USGS counted 157. At this point neither Copilot Studio agent had tools to query the source yet. The tab now also offers the two follow-up questions."
-/>
 
 ## Trying another model without leaving the app
 
@@ -151,14 +141,18 @@ changes the live agent, reads the setting back, and reports success only if the
 stored value matches. Cloud changes affect everyone who uses that agent, which is
 why the review step comes first.
 
-This matters because a platform comparison is partly a model comparison. When I
-added the model labels, the Seismicity agent on the Microsoft Copilot harness
-was running a different Claude model than its five siblings, so its results
-weren't like for like. TestPilot now flags any agent whose model differs from
-the others on its platform.
+Before comparing agents across platforms, select the identical model for every
+agent in the run and check those labels. TestPilot flags any agent whose model
+differs from the others on its platform, but that isn't a cross-platform check.
+If you can't establish that the models match across platforms, keep the runs as
+individual tests, not a comparison of accuracy, speed, or cost.
 
 ## Keeping the comparison honest
 
+- **Identical models.** Only compare agents using the same model and version.
+  A configured label records the setting; it isn't confirmation of which model
+  served the response. Don't draw comparative conclusions when model identity
+  is uncertain.
 - **Live data only.** TestPilot's docs include a screenshot of each agent's tool
   calls and answer next to the original public source, captured at the same
   moment.
@@ -176,35 +170,12 @@ the others on its platform.
   caption="Each result retains source evidence and clearly labels how its cost was derived."
 />
 
-## What it has shown so far
-
-On November 10, I ran three questions with an independent check, three times
-each, on all four platforms. After I gave both Copilot Studio agents the same
-tools as the SDK agents, all 36 answers across the four platforms checked out.
-Earlier runs that day had one Foundry answer marked wrong and one marked partial,
-so "right most of the time" is the fair reading. Before the Copilot Studio agents
-had tools, the standard agent searched the web and missed, and the Microsoft
-Copilot harness agent declined rather than invent a number. What decided accuracy
-was whether the agent could reach the source, not which platform it ran on.
-
-Median times ran about 6 to 8 seconds on the SDK and the standard harness, 11 to
-15 on the Microsoft Copilot harness, and 10 to 17.5 on Foundry. A turn on the SDK
-or Foundry cost between about half a cent and three cents.
-
-That's nine questions per platform, scored by text matching, on platforms that
-ran different models. Read it as a pattern worth testing, not a ranking. The cost
-figures need the same care, because three different meters are in play. Copilot
-Studio's Microsoft Copilot harness bills in Copilot Credits, so check the
-[billing overview](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/billing-credit-overview)
-and your Power Platform admin center before you scale anything. I go deeper in
-[Estimating Copilot Studio Agent Costs](/blog/estimating-copilot-studio-agent-costs/)
-and
-[Managing GitHub Copilot Credit Consumption](/blog/managing-github-copilot-credit-consumption/).
-
 ## Your next step
 
 If you're weighing agent platforms, build the smallest version of this test. Pick
-one agent and one question whose answer you can check against a public source,
-then ask it on every platform at the same moment. Write down the time, the tool
-steps, and the cost, with a note on how you got each number. That will tell you
-more than a feature table will.
+one agent and one question whose answer you can check against a public source.
+Confirm that every platform can run that agent with the identical model and
+version before comparing results. If they can, ask the question at the same
+moment and write down the time, the tool steps, and the cost, with a note on how
+you got each number. If the models don't match, use each run to validate that
+agent on its own.
