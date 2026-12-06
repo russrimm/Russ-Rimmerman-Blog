@@ -1,0 +1,189 @@
+---
+title: "Project Status Promoter: A Daily Dashboard for Your GitHub Work"
+description: "How Project Status Promoter turns your GitHub activity into a sanitized daily dashboard, who it helps, and how it uses the GitHub Copilot CLI."
+pubDate: 2026-12-14
+tags:
+  [
+    "GitHub Copilot",
+    "GitHub Actions",
+    "GitHub Pages",
+    "Copilot CLI",
+    "Automation",
+    "AI",
+  ]
+draft: true
+featured: false
+---
+
+import Term from "@/components/Term.astro";
+
+Ask me on a Friday what I shipped this week and I'll give you a confident,
+slightly wrong answer. The work is spread across a handful of repositories,
+some of them private, and the details live in commit messages I wrote at 11 p.m.
+By Monday I remember about half of it.
+
+Project Status Promoter is my answer to that. It's a small tool that watches the
+GitHub projects I work on and publishes a daily dashboard: what changed, what
+each project is for, what I learned, and how much got produced. It runs by
+itself, and it is built so the public site can't leak the private parts.
+
+This post covers what it does, how it works, who it helps, and where GitHub
+Copilot fits in. I'm describing the product from its documentation. The
+dashboard's own data stays private, so there are no screenshots of real activity
+here.
+
+## What it does, in plain terms
+
+Every four hours, the tool looks at every
+<Term def="A folder that holds all the files for one project, plus a full history of every change ever made to them. Often shortened to 'repo'.">repository</Term>
+you contributed to in the last seven days. It collects commits, pull requests,
+issues, releases, CI results, and traffic, then turns that into a site with a
+daily log.
+
+For each project you get:
+
+- **A purpose statement.** What the project is for, in a few sentences.
+- **A value statement.** Who benefits and which outcomes, backed by metrics from
+  the data.
+- **A daily log.** What changed each day, with before and after screenshots when
+  a commit or pull request changed images.
+- **Lessons learned.** Collected per project and across the portfolio, with the
+  big ones highlighted and exported as a `lessons.md` file.
+
+The site runs entirely on GitHub: the collection and publishing run in
+<Term def="GitHub's built-in automation. You describe steps in a file, and GitHub runs them on a schedule or when something happens, with no server of your own.">GitHub Actions</Term>,
+and the finished site is published with GitHub Pages.
+
+## How it works
+
+The pipeline has five jobs, in this order: `verify`, `collect`, `summarize`,
+`build`, and `deploy`.
+
+1. **Collect.** The tool reads from the GitHub API and writes raw records to a
+   ledger, a history file kept on a private `data` branch of your own
+   dashboard repository. Closed days are computed once and never recomputed, so
+   history doesn't depend on API limits. (The Events API alone would only give
+   you the last 300 events.)
+2. **Summarize.** The GitHub Copilot CLI writes the "purpose, benefits, and what
+   was done" text.
+3. **Build.** The tool assembles a static site from sanitized data.
+4. **Leak test.** A scan checks every file that is about to be published.
+5. **Deploy.** The site goes to GitHub Pages.
+
+A pull request runs a lighter version: lint, unit tests, a build from
+fictional sample data, and the leak test, with no secrets and no deploy.
+
+## Where GitHub Copilot fits in
+
+The text on the site is written by the GitHub Copilot CLI, and by nothing else.
+No other model service is involved. A few details matter if you care about cost
+or safety:
+
+- **Authentication.** In a personally owned repository, the workflow signs the
+  Copilot CLI in with the built-in `GITHUB_TOKEN` and the
+  `copilot-requests: write` permission. Usage is billed to the repository
+  owner's Copilot seat, and no extra secret is needed. Check this against
+  GitHub's current documentation for your account type, because billing
+  behavior differs between personal and organization repositories.
+- **No tools.** The summarize step runs the CLI with no tools enabled. Commit
+  messages and README text are untrusted input to a model, so the model gets
+  facts to summarize and nothing it can act on.
+- **Capped spending.** You can limit model calls and credits per run
+  (`--max-model-calls` and `--max-model-credits`), and the budget is shared
+  across passes.
+- **A fallback.** If Copilot access is missing, the budget runs out, or a rate
+  limit hits, the site uses deterministic text built from the data. The run
+  stays green and the step summary says why, so the site never goes empty.
+
+Generated text is also held to the data. Numbers and links are rendered by the
+pipeline, cited ids are verified, and unsupported claims (customer usage,
+revenue, awards, adoption) are dropped. Outdated Microsoft product names are
+rewritten from a product glossary, and spelling is US English.
+
+## The privacy layer is the real feature
+
+A GitHub Pages site can be publicly reachable even when the repository behind it
+is private. So the tool builds the public site defensively. Here is how
+private repositories are treated by default:
+
+| Repository type | What the public site shows |
+| --- | --- |
+| Public | Full detail |
+| Private | An anonymized "Private project N" entry with numbers only |
+| Private, approved by name | The same detail as a public project, without links, with extra redaction |
+
+Four mechanisms back that up:
+
+- **One choke point.** Every published object is built from an allow-list of
+  fields. Nothing is removed from a full object after the fact.
+- **A fail-closed guard.** Before any private data is written, the pipeline
+  asks GitHub whether the dashboard repository is private. If it's public, or
+  the answer is unknown, it refuses and continues with public repositories only.
+- **A leak test.** It scans every file in the output for private repository
+  names, URLs, commit messages, branch names, and more, and fails the build on
+  any hit.
+- **A sensitive-terms list.** Customer names live in a list that exists only in
+  your own instance, never in the shared product files. It scrubs facts before
+  they reach a model and rejects generated text that contains a listed term.
+
+Screenshots get the same care. Each image is re-encoded without its metadata and
+read with
+<Term def="Optical Character Recognition, software that reads the text inside a picture.">OCR</Term>.
+If the text matches a secret pattern, an email address, a phone number, a
+tenant or subscription ID, or a name on your sensitive-terms list, the image
+is withheld.
+
+One honest limit: OCR reads text, not pictures. For private repositories you
+approve for publishing, the tool includes a local review page so you can look at
+every thumbnail before anything ships.
+
+## Who it benefits
+
+- **Solo builders and consultants** who need to show steady progress without
+  writing a weekly status update by hand.
+- **Team leads** who want a readable record of what was learned, not only what
+  merged.
+- **Anyone who works in private repositories** and still wants to show the shape
+  and volume of the work without naming it.
+- **People who build with GitHub Copilot** and want an evidence-based record of
+  where Copilot or an agent did part of the work. The default persona wording
+  says plainly when Copilot or an agent helped, with no hype.
+
+## Setup in about ten minutes
+
+You need Node.js 24 or later, git, the GitHub CLI signed in, and a **private**
+repository for your dashboard. The short version:
+
+```sh
+npm ci
+npm run init              # creates your instance from what it detects
+npm run instance:push     # stores it on the private data branch
+gh secret set DASHBOARD_TOKEN   # optional, read-only, to include private repos
+gh workflow run dashboard.yml -f backfillDays=30
+```
+
+Want to see it first? `npm run build:demo` builds a site from fictional sample
+data with a "Demo data" banner, and needs no token, instance, or network.
+
+Keep your own copy of the repository private. It holds a `data` branch with
+your activity, and copies of a repository carry every branch. To share the
+product itself, the project provides `npm run package`, which exports a
+scanned archive of the tracked product files with no history and no branches.
+
+## Known limitations
+
+Plain facts, so you can plan around them:
+
+- Commits that were force-pushed away, or that live only on deleted branches
+  without a pull request, can't be seen.
+- Branch creation and deletion come from GitHub's 300-event feed, so busy
+  repositories can be undercounted.
+- Sessions and focus time are estimates from commit timestamps.
+- Organization repositories need a token that can read them.
+
+## Next step
+
+Run the demo build first. It takes about two minutes and shows you the whole
+dashboard on fictional data. If the shape fits how you work, create a private
+repository, run `npm run init`, and let the first 30-day backfill finish before
+you decide what to approve for publishing.
