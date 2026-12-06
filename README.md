@@ -151,16 +151,17 @@ Static Web Apps **managed API function** at `/api/subscribe`
 (`api/src/functions/subscribe.js`), which forwards the address to your provider.
 The provider API key stays server-side and is never exposed to the browser.
 
-Configure Buttondown by adding these values in the Static Web App under
+Configure Kit by adding these values in the Static Web App under
 **Settings → Environment variables** (Application settings):
 
-**Buttondown**
+**Kit**
 
-| Name                  | Value                                                 |
-| --------------------- | ----------------------------------------------------- |
-| `NEWSLETTER_PROVIDER` | `buttondown`                                          |
-| `BUTTONDOWN_API_KEY`  | your Buttondown API token                             |
-| `ALLOWED_ORIGINS`     | every origin the site is served from, comma-separated |
+| Name              | Value                                                    |
+| ----------------- | -------------------------------------------------------- |
+| `KIT_API_KEY`     | your Kit API v4 key (required)                           |
+| `KIT_FORM_ID`     | numeric Kit form ID (recommended; enables double opt-in) |
+| `KIT_TAG_ID`      | optional numeric Kit tag ID                              |
+| `ALLOWED_ORIGINS` | every origin the site is served from, comma-separated    |
 
 `ALLOWED_ORIGINS` is required, not optional. Static Web Apps proxies `/api/*` to
 a managed Functions host and does not pass the public hostname through, so the

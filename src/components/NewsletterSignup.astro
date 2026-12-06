@@ -1,9 +1,9 @@
 ---
 // Newsletter signup — posts to the Azure Static Web Apps managed API function
-// at /api/subscribe, which forwards to the configured provider (Buttondown or
-// Mailchimp). The provider API key stays server-side; see api/src/functions/
-// subscribe.js. Until a provider is configured the endpoint returns a friendly
-// "not available yet" message rather than silently dropping the signup.
+// at /api/subscribe, which forwards to Kit. The Kit API key stays
+// server-side; see api/src/functions/subscribe.js. Until KIT_API_KEY is
+// configured the endpoint returns a friendly "not available yet" message
+// rather than silently dropping the signup.
 interface Props {
   compact?: boolean;
   /** Anchor target so other CTAs (e.g. the home hero) can link straight here. */

@@ -181,71 +181,72 @@ async function readBoundedBody(request) {
   };
 }
 
+const KIT_API_BASE = "https://api.kit.com/v4";
+
+function readEnv(name) {
+  return (process.env[name] ?? "").trim();
+}
+
 /**
- * Subscribe an email address to the configured newsletter provider.
+ * Subscribe an email address via Kit API v4.
  *
- * The provider API key is read from Azure app settings (environment variables)
- * so it is never exposed to the browser. Configure ONE provider:
+ * The Kit API key is read from Azure app settings (environment variables) so
+ * it is never exposed to the browser:
  *
- *   Buttondown:
- *     NEWSLETTER_PROVIDER=buttondown
- *     BUTTONDOWN_API_KEY=<token>
+ *   KIT_API_KEY   required. V4 key from Kit Settings → Developer.
+ *   KIT_FORM_ID   optional. Numeric form ID (preferred; enables double opt-in).
+ *   KIT_TAG_ID    optional. Numeric tag ID (organizes the list; does not trigger DOI).
  *
- *   Mailchimp:
- *     NEWSLETTER_PROVIDER=mailchimp
- *     MAILCHIMP_API_KEY=<key-with-dc-suffix, e.g. abc123-us21>
- *     MAILCHIMP_LIST_ID=<audience id>
+ * Creating a subscriber as `active` (the API default) confirms them
+ * immediately and skips double opt-in, even if you then add them to a form.
+ * Create as `inactive` when a form is configured so Kit can send its
+ * confirmation email.
+ * See: https://help.kit.com/en/articles/2971364-the-all-important-double-opt-in
  *
- * If no provider is configured the endpoint returns 501 and the form shows a
+ * If KIT_API_KEY is not set the endpoint returns 501 and the form shows a
  * friendly "not available yet" message — it never silently discards a signup.
  */
-async function subscribeButtondown(email) {
-  const key = process.env.BUTTONDOWN_API_KEY;
-  if (!key) {
-    return { ok: false, status: 501, message: "Newsletter is not configured." };
-  }
-
-  const res = await fetch("https://api.buttondown.email/v1/subscribers", {
+async function kitPost(path, apiKey, body) {
+  const res = await fetch(`${KIT_API_BASE}${path}`, {
     method: "POST",
     headers: {
-      Authorization: `Token ${key}`,
       "Content-Type": "application/json",
+      "X-Kit-Api-Key": apiKey,
     },
     signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
-    body: JSON.stringify({ email_address: email }),
+    body: JSON.stringify(body),
   });
 
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    /* some responses may have an empty body */
+  }
+
   if (res.ok) {
-    let payload = null;
-    try {
-      payload = JSON.parse(await res.text());
-    } catch {
-      /* empty success body */
-    }
-    const pending =
-      payload?.type === "unactivated" || payload?.type === "unpaid";
+    return { ok: true, status: res.status, data };
+  }
+
+  const kitErrors = Array.isArray(data?.errors)
+    ? data.errors.filter(item => typeof item === "string")
+    : [];
+  const first = kitErrors[0] ?? "";
+
+  if (res.status === 422 && /email/i.test(first)) {
     return {
-      ok: true,
-      status: 200,
-      message: pending
-        ? "Check your inbox to confirm your subscription."
-        : "You're subscribed. Thanks for joining!",
+      ok: false,
+      status: 400,
+      message: "Please enter a valid email address.",
     };
   }
 
-  // Buttondown flags a duplicate with an explicit error code, so match on that
-  // rather than on the text of the response. A loose text match also catches
-  // genuine failures such as `subscriber_blocked`, which would report a signup
-  // as successful while silently dropping it.
-  let payload = null;
-  try {
-    payload = JSON.parse(await res.text());
-  } catch {
-    /* non-JSON error body */
-  }
-
-  if (res.status === 400 && payload?.code === "email_already_exists") {
-    return { ok: true, status: 200, message: "You're already on the list." };
+  if (res.status === 429) {
+    return {
+      ok: false,
+      status: 429,
+      message: "Too many requests. Please try again in a moment.",
+    };
   }
 
   return {
@@ -253,61 +254,59 @@ async function subscribeButtondown(email) {
     status: 502,
     message: "Subscription failed. Please try again later.",
     upstreamStatus: res.status,
-    // The detail string embeds the subscriber's address, so only the code is
-    // safe to carry into logs.
-    upstreamCode: typeof payload?.code === "string" ? payload.code : undefined,
+    upstreamCode: first || undefined,
   };
 }
 
-async function subscribeMailchimp(email) {
-  const key = process.env.MAILCHIMP_API_KEY;
-  const listId = process.env.MAILCHIMP_LIST_ID;
-  if (!key || !listId) {
-    return { ok: false, status: 501, message: "Newsletter is not configured." };
-  }
+async function subscribeKit(email, referrer, context) {
+  const apiKey = readEnv("KIT_API_KEY");
+  const formId = readEnv("KIT_FORM_ID");
+  const tagId = readEnv("KIT_TAG_ID");
 
-  const dc = key.split("-")[1];
-  if (!dc) {
-    return { ok: false, status: 500, message: "Newsletter is misconfigured." };
-  }
-
-  const res = await fetch(
-    `https://${encodeURIComponent(dc)}.api.mailchimp.com/3.0/lists/${encodeURIComponent(listId)}/members`,
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Basic ${Buffer.from(`anystring:${key}`).toString("base64")}`,
-        "Content-Type": "application/json",
-      },
-      signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
-      body: JSON.stringify({ email_address: email, status: "pending" }),
-    }
-  );
-
-  if (res.ok) {
+  if (formId && !/^\d+$/.test(formId)) {
+    context.error("KIT_FORM_ID must be a numeric Kit form ID");
     return {
-      ok: true,
-      status: 200,
-      message: "Check your inbox to confirm your subscription.",
+      ok: false,
+      status: 500,
+      message: "Subscription failed. Please try again later.",
+    };
+  }
+  if (tagId && !/^\d+$/.test(tagId)) {
+    context.error("KIT_TAG_ID must be a numeric Kit tag ID");
+    return {
+      ok: false,
+      status: 500,
+      message: "Subscription failed. Please try again later.",
     };
   }
 
-  let body = {};
-  try {
-    body = await res.json();
-  } catch {
-    /* ignore */
+  const createBody = { email_address: email };
+  if (formId) createBody.state = "inactive";
+
+  const created = await kitPost("/subscribers", apiKey, createBody);
+  if (!created.ok) return created;
+
+  if (formId) {
+    const added = await kitPost(`/forms/${formId}/subscribers`, apiKey, {
+      email_address: email,
+      referrer,
+    });
+    if (!added.ok) return added;
   }
 
-  if (res.status === 400 && body.title === "Member Exists") {
-    return { ok: true, status: 200, message: "You're already on the list." };
+  if (tagId) {
+    const tagged = await kitPost(`/tags/${tagId}/subscribers`, apiKey, {
+      email_address: email,
+    });
+    if (!tagged.ok) return tagged;
   }
 
   return {
-    ok: false,
-    status: 502,
-    message: "Subscription failed. Please try again later.",
-    upstreamStatus: res.status,
+    ok: true,
+    status: 200,
+    message: formId
+      ? "Check your inbox to confirm your subscription."
+      : "You're subscribed. Thanks for joining!",
   };
 }
 
@@ -323,14 +322,7 @@ async function handler(request, context) {
     jsonBody: payload,
   });
 
-  const provider = (process.env.NEWSLETTER_PROVIDER || "").toLowerCase();
-  const available =
-    (provider === "buttondown" && Boolean(process.env.BUTTONDOWN_API_KEY)) ||
-    (provider === "mailchimp" &&
-      Boolean(
-        process.env.MAILCHIMP_API_KEY?.includes("-") &&
-        process.env.MAILCHIMP_LIST_ID
-      ));
+  const available = Boolean(readEnv("KIT_API_KEY"));
 
   if (request.method === "GET") {
     return json(200, {
@@ -403,19 +395,21 @@ async function handler(request, context) {
     });
   }
 
+  if (!available) {
+    return json(501, {
+      ok: false,
+      message: "Newsletter sign-up isn't available yet — check back soon.",
+    });
+  }
+
+  const referrer =
+    request.headers.get("referer") ||
+    request.headers.get("origin") ||
+    "https://www.russrimmerman.com/";
+
   let result;
   try {
-    if (provider === "buttondown") {
-      result = await subscribeButtondown(email);
-    } else if (provider === "mailchimp") {
-      result = await subscribeMailchimp(email);
-    } else {
-      result = {
-        ok: false,
-        status: 501,
-        message: "Newsletter sign-up isn't available yet — check back soon.",
-      };
-    }
+    result = await subscribeKit(email, referrer, context);
   } catch (err) {
     context.error("Newsletter subscription error", err);
     return json(502, {

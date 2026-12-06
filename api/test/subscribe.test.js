@@ -44,12 +44,17 @@ const context = {
   warn() {},
 };
 
+function enableKit({ formId, tagId } = {}) {
+  process.env.KIT_API_KEY = "test-key";
+  if (formId) process.env.KIT_FORM_ID = formId;
+  if (tagId) process.env.KIT_TAG_ID = tagId;
+}
+
 beforeEach(() => {
   resetRateLimitsForTests();
-  delete process.env.NEWSLETTER_PROVIDER;
-  delete process.env.BUTTONDOWN_API_KEY;
-  delete process.env.MAILCHIMP_API_KEY;
-  delete process.env.MAILCHIMP_LIST_ID;
+  delete process.env.KIT_API_KEY;
+  delete process.env.KIT_FORM_ID;
+  delete process.env.KIT_TAG_ID;
   delete process.env.ALLOWED_ORIGINS;
 });
 
@@ -91,8 +96,7 @@ test("rejects cross-origin subscription requests", async () => {
 });
 
 test("accepts same-origin requests proxied through Static Web Apps", async () => {
-  process.env.NEWSLETTER_PROVIDER = "buttondown";
-  process.env.BUTTONDOWN_API_KEY = "test-key";
+  enableKit();
   global.fetch = async () => new Response(null, { status: 201 });
 
   const response = await handler(
@@ -114,8 +118,7 @@ test("accepts same-origin requests proxied through Static Web Apps", async () =>
 });
 
 test("honors an explicit ALLOWED_ORIGINS allowlist", async () => {
-  process.env.NEWSLETTER_PROVIDER = "buttondown";
-  process.env.BUTTONDOWN_API_KEY = "test-key";
+  enableKit();
   process.env.ALLOWED_ORIGINS =
     "https://www.russrimmerman.com, russrimmerman.com";
   global.fetch = async () => new Response(null, { status: 201 });
@@ -239,12 +242,24 @@ test("keys the rate limit on the platform client IP, not a spoofed forwarded hop
   assert.equal(otherClient.status, 400);
 });
 
-test("asks the reader to confirm an unactivated Buttondown signup", async () => {
-  process.env.NEWSLETTER_PROVIDER = "buttondown";
-  process.env.BUTTONDOWN_API_KEY = "test-key";
-  global.fetch = async () =>
-    new Response(JSON.stringify({ type: "unactivated" }), { status: 201 });
+test("GET reports the form unavailable when KIT_API_KEY is missing", async () => {
+  const response = await handler(request({ method: "GET", body: "" }), context);
+  assert.equal(response.status, 200);
+  assert.equal(response.jsonBody.available, false);
+  assert.equal(
+    response.jsonBody.message,
+    "Newsletter sign-up isn't available yet — check back soon."
+  );
+});
 
+test("GET reports the form available when KIT_API_KEY is set", async () => {
+  enableKit();
+  const response = await handler(request({ method: "GET", body: "" }), context);
+  assert.equal(response.status, 200);
+  assert.equal(response.jsonBody.available, true);
+});
+
+test("POST without KIT_API_KEY returns 501 instead of dropping the signup", async () => {
   const response = await handler(
     request({
       body: JSON.stringify({ email: "reader@example.com" }),
@@ -252,22 +267,55 @@ test("asks the reader to confirm an unactivated Buttondown signup", async () => 
     }),
     context
   );
+  assert.equal(response.status, 501);
+  assert.equal(response.jsonBody.ok, false);
+});
+
+test("asks the reader to confirm when a Kit form ID is configured", async () => {
+  enableKit({ formId: "12345" });
+  const calls = [];
+  global.fetch = async (url, options) => {
+    calls.push({ url, options });
+    return new Response(null, { status: 201 });
+  };
+
+  const response = await handler(
+    request({
+      body: JSON.stringify({ email: "reader@example.com" }),
+      headers: {
+        "content-type": "application/json",
+        referer: "https://www.russrimmerman.com/blog/",
+      },
+    }),
+    context
+  );
 
   assert.equal(response.status, 200);
+  assert.equal(response.jsonBody.ok, true);
   assert.equal(
     response.jsonBody.message,
     "Check your inbox to confirm your subscription."
   );
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].url, "https://api.kit.com/v4/subscribers");
+  assert.deepEqual(JSON.parse(calls[0].options.body), {
+    email_address: "reader@example.com",
+    state: "inactive",
+  });
+  assert.equal(calls[0].options.headers["X-Kit-Api-Key"], "test-key");
+  assert.equal(calls[1].url, "https://api.kit.com/v4/forms/12345/subscribers");
+  assert.deepEqual(JSON.parse(calls[1].options.body), {
+    email_address: "reader@example.com",
+    referrer: "https://www.russrimmerman.com/blog/",
+  });
 });
 
-test("asks Mailchimp subscribers to confirm before they are on the list", async () => {
-  process.env.NEWSLETTER_PROVIDER = "mailchimp";
-  process.env.MAILCHIMP_API_KEY = "abc123-us21";
-  process.env.MAILCHIMP_LIST_ID = "list 1";
-  let calledUrl = "";
-  global.fetch = async url => {
-    calledUrl = url;
-    return new Response(JSON.stringify({ status: "pending" }), { status: 200 });
+test("subscribes immediately when no Kit form ID is configured", async () => {
+  enableKit();
+  const calls = [];
+  global.fetch = async (url, options) => {
+    calls.push({ url, options });
+    return new Response(null, { status: 201 });
   };
 
   const response = await handler(
@@ -279,28 +327,24 @@ test("asks Mailchimp subscribers to confirm before they are on the list", async 
   );
 
   assert.equal(response.status, 200);
+  assert.equal(response.jsonBody.ok, true);
   assert.equal(
     response.jsonBody.message,
-    "Check your inbox to confirm your subscription."
+    "You're subscribed. Thanks for joining!"
   );
-  assert.equal(
-    calledUrl,
-    "https://us21.api.mailchimp.com/3.0/lists/list%201/members"
-  );
+  assert.equal(calls.length, 1);
+  assert.deepEqual(JSON.parse(calls[0].options.body), {
+    email_address: "reader@example.com",
+  });
 });
 
-test("treats a Buttondown duplicate as success", async () => {
-  process.env.NEWSLETTER_PROVIDER = "buttondown";
-  process.env.BUTTONDOWN_API_KEY = "test-key";
-  global.fetch = async () =>
-    new Response(
-      JSON.stringify({
-        code: "email_already_exists",
-        detail:
-          "That email address (reader@example.com) is already subscribed (id=abc).",
-      }),
-      { status: 400 }
-    );
+test("adds an optional Kit tag after creating the subscriber", async () => {
+  enableKit({ formId: "12345", tagId: "99" });
+  const calls = [];
+  global.fetch = async (url, options) => {
+    calls.push({ url, options });
+    return new Response(null, { status: 201 });
+  };
 
   const response = await handler(
     request({
@@ -311,24 +355,63 @@ test("treats a Buttondown duplicate as success", async () => {
   );
 
   assert.equal(response.status, 200);
-  assert.equal(response.jsonBody.ok, true);
+  assert.equal(calls.length, 3);
+  assert.equal(calls[2].url, "https://api.kit.com/v4/tags/99/subscribers");
+  assert.deepEqual(JSON.parse(calls[2].options.body), {
+    email_address: "reader@example.com",
+  });
 });
 
-test("does not report a blocked Buttondown signup as success", async () => {
-  process.env.NEWSLETTER_PROVIDER = "buttondown";
-  process.env.BUTTONDOWN_API_KEY = "test-key";
-  // The literal body Buttondown returns for a firewall block. The word
-  // "subscriber_blocked" contains "subscrib", which a loose text match would
-  // wrongly read as "already subscribed".
+test("rejects a non-numeric KIT_FORM_ID before calling Kit", async () => {
+  enableKit({ formId: "not-a-number" });
+  let called = false;
+  global.fetch = async () => {
+    called = true;
+    return new Response(null, { status: 201 });
+  };
+
+  const response = await handler(
+    request({
+      body: JSON.stringify({ email: "reader@example.com" }),
+      headers: { "content-type": "application/json" },
+    }),
+    context
+  );
+
+  assert.equal(response.status, 500);
+  assert.equal(response.jsonBody.ok, false);
+  assert.equal(called, false);
+});
+
+test("maps a Kit 422 email error to a 400", async () => {
+  enableKit();
   global.fetch = async () =>
-    new Response(
-      JSON.stringify({
-        code: "subscriber_blocked",
-        detail: "This subscriber was blocked by your firewall.",
-        metadata: {},
-      }),
-      { status: 400 }
-    );
+    new Response(JSON.stringify({ errors: ["Email is invalid"] }), {
+      status: 422,
+    });
+
+  const response = await handler(
+    request({
+      body: JSON.stringify({ email: "reader@example.com" }),
+      headers: { "content-type": "application/json" },
+    }),
+    context
+  );
+
+  assert.equal(response.status, 400);
+  assert.equal(response.jsonBody.ok, false);
+  assert.equal(
+    response.jsonBody.message,
+    "Please enter a valid email address."
+  );
+});
+
+test("does not report a failed Kit signup as success", async () => {
+  enableKit();
+  global.fetch = async () =>
+    new Response(JSON.stringify({ errors: ["Something went wrong"] }), {
+      status: 400,
+    });
 
   const response = await handler(
     request({
@@ -342,13 +425,11 @@ test("does not report a blocked Buttondown signup as success", async () => {
   assert.equal(response.jsonBody.ok, false);
 });
 
-test("normalizes email before forwarding it to the provider", async () => {
-  process.env.NEWSLETTER_PROVIDER = "buttondown";
-  process.env.BUTTONDOWN_API_KEY = "test-key";
+test("normalizes email before forwarding it to Kit", async () => {
+  enableKit({ formId: "12345" });
   global.fetch = async (_url, options) => {
-    assert.deepEqual(JSON.parse(options.body), {
-      email_address: "reader@example.com",
-    });
+    const body = JSON.parse(options.body);
+    assert.equal(body.email_address, "reader@example.com");
     return new Response(null, { status: 201 });
   };
 
@@ -362,4 +443,28 @@ test("normalizes email before forwarding it to the provider", async () => {
 
   assert.equal(response.status, 200);
   assert.equal(response.jsonBody.ok, true);
+});
+
+test("honeypot field returns fake success without calling Kit", async () => {
+  enableKit();
+  let called = false;
+  global.fetch = async () => {
+    called = true;
+    return new Response(null, { status: 201 });
+  };
+
+  const response = await handler(
+    request({
+      body: JSON.stringify({
+        email: "bot@example.com",
+        website: "https://spam.example",
+      }),
+      headers: { "content-type": "application/json" },
+    }),
+    context
+  );
+
+  assert.equal(response.status, 200);
+  assert.equal(response.jsonBody.ok, true);
+  assert.equal(called, false);
 });
