@@ -144,6 +144,90 @@ const priorReleaseReviews = {
     scope:
       "The terminal-native Copilot CLI, not an IDE extension or the desktop app. Admin policy is required for Business and Enterprise. Later browser-use and Entra sign-in previews are separate features.",
   },
+  "p-quality-evaluation-agent": {
+    verdict: "verified",
+    status: "ga",
+    published: "2026-02-05",
+    title: "Quality Evaluation Agent: conversation capabilities GA",
+    url: "https://www.microsoft.com/en-us/dynamics-365/blog/it-professional/2026/02/05/quality-evaluation-agent-conversation-ga/",
+    scope:
+      "Case capabilities became generally available on October 24, 2025, and conversation capabilities on February 6, 2026, joining case evaluation as a GA feature. Evaluation of emails and coaching and development are labeled preview on Learn. Newer posts describe quality evaluation as a skill of a Quality Management agent, so the surrounding suite also appears under other names.",
+    also: [
+      {
+        title:
+          "October 30, 2025: Quality Evaluation Agent case capabilities generally available",
+        url: "https://www.microsoft.com/en-us/dynamics-365/blog/it-professional/2025/10/30/elevate-support-excellence-with-quality-evaluation-agent/",
+      },
+    ],
+  },
+  "p-financial-reconciliation-agent": {
+    verdict: "verified",
+    status: "ga",
+    published: "2025-10-15",
+    title:
+      "Finance Agent release notes: Financial Reconciliation is generally available",
+    url: "https://learn.microsoft.com/en-us/copilot/finance/whats-new/whats-new-october-2025",
+    scope:
+      "The October 2025 Finance Agent release notes say the Financial Reconciliation feature is now generally available, the Microsoft Dynamics 365 blog of October 20, 2025 lists it as Generally Available, and a May 27, 2026 Microsoft Copilot blog post still describes the Finance Agent solution as generally available. One Learn overview article, Reconciliation in Excel, still carries a prerelease banner. Variance Analysis is labeled preview in the May 2026 release notes, and Finance Agent in Copilot chat is labeled Frontier. Formerly the Data Reconciliation feature of Microsoft Copilot for Finance, and separate from the Account Reconciliation Agent in Dynamics 365 Finance.",
+    also: [
+      {
+        title: "October 20, 2025: Finance in Microsoft 365 Copilot",
+        url: "https://www.microsoft.com/en-us/dynamics-365/blog/it-professional/2025/10/20/empowering-finance-with-an-ai-assistant-in-microsoft-365-copilot/",
+      },
+    ],
+  },
+  "p-sales-order-agent": {
+    verdict: "verified",
+    status: "ga",
+    published: "2026-11-18",
+    title:
+      "Business Central Update 27.1: Sales Order Agent listed as generally available",
+    url: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/whatsnew/whatsnew-update-27-1",
+    scope:
+      "The Business Central Update 27.1 what's new page lists the Sales Order Agent under General availability, and the setup article updated November 16, 2026 says the agent is listed under Generally available. Business Central only. The Item availability in Sales Order Agent capability is labeled preview in the overview article.",
+    also: [
+      {
+        title: "Set up Sales Order Agent",
+        url: "https://learn.microsoft.com/en-us/dynamics365/business-central/sales-order-agent-setup",
+      },
+    ],
+  },
+  "p-copilot-spaces": {
+    verdict: "verified",
+    status: "ga",
+    published: "2025-09-24",
+    title: "Copilot Spaces is now generally available",
+    url: "https://blog.github.com/changelog/2025-09-24-copilot-spaces-is-now-generally-available/",
+    scope:
+      "Generally available on github.com for all Copilot users since September 24, 2025, including access to spaces in IDEs through the remote GitHub MCP server. The Copilot Spaces API has its own general availability announcement dated May 18, 2026. GitHub Docs carries no preview label for Spaces.",
+    also: [
+      {
+        title: "May 18, 2026: Copilot Spaces API generally available",
+        url: "https://blog.github.com/changelog/2026-05-18-copilot-spaces-api-now-generally-available/",
+      },
+    ],
+  },
+  "p-foundry-local-on-azure-local": {
+    verdict: "verified",
+    status: "ga",
+    published: "2026-11-17",
+    title:
+      "Microsoft Ignite 2026: Foundry Local is generally available on Azure Local",
+    url: "https://techcommunity.microsoft.com/blog/azurearcblog/whats-new-with-sovereign-private-cloud-at-microsoft-ignite-2026/4573886",
+    scope:
+      "Microsoft announced at Ignite on November 17, 2026 that Foundry Local is now generally available on Azure Local, and the Azure blog repeated it on December 2, 2026. Documented on Learn as Foundry Local for Microsoft Sovereign Private Clouds; not the desktop Foundry Local SDK. Content safety guardrails, ARM64 hardware support, model deployment from the Microsoft Foundry portal (connected clusters only), and Agent Service are still preview, and Learn pages updated November 10 and 17, 2026 label the portal deployment path preview. Recheck when those pages are refreshed.",
+    also: [
+      {
+        title: "December 2, 2026: Azure blog on Foundry Local on Azure Local",
+        url: "https://azure.microsoft.com/en-us/blog/from-sovereign-datacenters-to-the-factory-floor-azure-on-your-terms-at-microsoft-ignite-2026/",
+      },
+      {
+        title:
+          "Requirements for Foundry Local on Azure Local (ARM64 support in preview)",
+        url: "https://learn.microsoft.com/en-us/azure/azure-sovereign-clouds/private/foundry-local/concept-requirements",
+      },
+    ],
+  },
   "p-computer-use": {
     verdict: "verified",
     status: "ga",
@@ -152,15 +236,6 @@ const priorReleaseReviews = {
     url: `${studioNotes}#may-2026`,
     scope:
       "Computer use for agents and agent flows on the standard harness. Standalone tools and computer use on the Microsoft Copilot harness have separate preview or roadmap timing.",
-  },
-  "p-customer-conversation-harness": {
-    verdict: "verified",
-    status: "preview",
-    published: "2026-10",
-    title: "Copilot Studio: October 2026 Customer Conversation harness preview",
-    url: `${studioNotes}#october-2026`,
-    scope:
-      "The Customer Conversation harness. Live contact-center connection has separate portal prerequisites.",
   },
   "p-autonomous-agents-and-agent-accounts": {
     verdict: "verified",
