@@ -28,15 +28,15 @@ A note up front: this is a personal project, not an official Microsoft product, 
 
 The script is `Invoke-PPCSReview.ps1`, and it follows an assessment framework of 167 items across 18 governance areas. The areas roll up into six sections: Foundation, Data and identity, Build platforms, Copilot Studio, Operate, and Usage.
 
-About 90 of those 167 items are automated, fully or in part. The rest show up in the report as manual checks, each with what to look at, how to verify it, and the target state. Things like a governance charter, maker training, and an incident response runbook can't be read from an API, so the report lists them instead of skipping them.
+102 of those 167 items have at least one automated finding, fully or in part (104 with `-UseAdminModules`). The rest show up in the report as manual checks, each with what to look at, how to verify it, and the target state. Things like a governance charter, maker training, and an incident response runbook can't be read from an API, so the report lists them instead of skipping them.
 
 ## Run it
 
-You need PowerShell 7 or later (Windows PowerShell 5.1 works but can fail on large inventory responses) and a signed-in user with the Power Platform Administrator or Global Administrator role. The default sign-in uses a device code and needs no extra modules.
+You need PowerShell 7 or later (Windows PowerShell 5.1 works but can fail on large inventory responses) and a signed-in user with the Power Platform Administrator or Global Administrator role. The default sign-in uses a device code and needs no extra modules. You can clone the repository as shown below, or download the [v2.2.0 release](https://github.com/russrimm/PowerPlatformGOVerview/releases/tag/v2.2.0) as a ZIP from GitHub and run the script from the extracted folder.
 
 ```powershell
-git clone https://github.com/russrimm/PPAssessmentReporter.git
-cd PPAssessmentReporter
+git clone https://github.com/russrimm/PowerPlatformGOVerview.git
+cd PowerPlatformGOVerview
 
 # Interactive sign-in, open the report when it finishes
 .\Invoke-PPCSReview.ps1 -OpenReport
@@ -53,7 +53,7 @@ cd PPAssessmentReporter
 
 If Windows blocks the script because it came from the internet, read it first, then run `Unblock-File -LiteralPath .\Invoke-PPCSReview.ps1`. If PowerShell says running scripts is disabled and your organization's policy allows it, `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned` changes that for the current window only.
 
-Each run writes a `PPCS-Review-<timestamp>` folder. Open `report.html` and you're looking at the result.
+Each run writes a `PPCS-Review-<timestamp>` folder. Open `report.html` and you're looking at the result. The same run also writes a Word report, a PowerPoint deck, and an executive overview, and, when earlier runs of the same tenant sit next to the output folder, a tenant configuration drift report.
 
 The script reads from four places, and each one has its own access requirement:
 
@@ -178,4 +178,4 @@ The output folder contains tenant data: user names, environment names, and agent
 
 Run it against a tenant you own and open **Appendix > Data collection health** first. It groups failed calls by cause with a suggested fix, which is the quickest way to find a missing role or consent. Fix those, run again, then work through **Start here** and the roadmap.
 
-The script, the framework, and the full reference for every check are in the [GitHub repository](https://github.com/russrimm/PPAssessmentReporter). If you want background on the endpoints it reads, my post on [the Power Platform API](/blog/power-platform-api-came-a-long-way/) walks through them. For the Managed Environments question that comes up in almost every review, start with [Managed Environments overview](https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-overview) on Microsoft Learn.
+The script, the framework, and the full reference for every check are in the [GitHub repository](https://github.com/russrimm/PowerPlatformGOVerview). If you want background on the endpoints it reads, my post on [the Power Platform API](/blog/power-platform-api-came-a-long-way/) walks through them. For the Managed Environments question that comes up in almost every review, start with [Managed Environments overview](https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-overview) on Microsoft Learn.
