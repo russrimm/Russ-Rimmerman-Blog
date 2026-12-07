@@ -1,7 +1,7 @@
 ---
 title: "Project Status Promoter: A Daily Dashboard for Your GitHub Work"
 description: "How Project Status Promoter turns your GitHub activity into a sanitized daily dashboard, who it helps, and how it uses the GitHub Copilot CLI."
-pubDate: 2026-12-14
+pubDate: 2026-12-06
 tags:
   [
     "GitHub Copilot",
@@ -11,11 +11,15 @@ tags:
     "Automation",
     "AI",
   ]
-draft: true
+draft: false
 featured: false
 ---
 
 import Term from "@/components/Term.astro";
+import Screenshot from "@/components/Screenshot.astro";
+import overview from "@/assets/blog/project-status-promoter-daily-github-dashboard/dashboard-overview.webp";
+import projects from "@/assets/blog/project-status-promoter-daily-github-dashboard/dashboard-projects.webp";
+import lessons from "@/assets/blog/project-status-promoter-daily-github-dashboard/dashboard-lessons.webp";
 
 Ask me on a Friday what I
 <Term def="Building software by describing what you want to an AI assistant in plain language and letting it write the code, instead of typing the code yourself.">vibe coded</Term>
@@ -41,6 +45,16 @@ you contributed to in the last seven days. It collects commits, pull requests,
 issues, releases, CI results, and traffic, then turns that into a site with a
 daily log.
 
+The screenshots in this post come from the tool's built-in demo, which runs on
+fictional sample data. Every project name and number you see is made up. Here is
+the Overview page:
+
+<Screenshot
+  src={overview}
+  alt="The Overview page of the demo dashboard, showing a freshness notice that the data is fictional and a table of output metrics such as commits, lines added, and files changed, each with a trend line."
+  caption="The Overview page: output, delivery, rhythm, and reach metrics for the last seven days (fictional demo data)."
+/>
+
 For each project you get:
 
 - **A purpose statement.** What the project is for, in a few sentences.
@@ -50,6 +64,24 @@ For each project you get:
   a commit or pull request changed images.
 - **Lessons learned.** Collected per project and across the portfolio, with the
   big ones highlighted and exported as a `lessons.md` file.
+
+  The Projects page gives every repository a card with filters for visibility,
+  language, and technology. Private projects show numbers only.
+
+  <Screenshot
+    src={projects}
+    alt="The Projects page of the demo dashboard in dark mode: a grid of project cards with commit, line, pull request, and active-day counts, including one card labeled Private project 1 that shows numbers only."
+    caption="The Projects page. The private project appears as a numbers-only card (fictional demo data)."
+  />
+
+  The Lessons page collects what was learned, with severity, category, and source
+  badges, and the big ones first.
+
+  <Screenshot
+    src={lessons}
+    alt="The Lessons page of the demo dashboard in dark mode, listing a big, share-worthy security lesson about treating an agentic command-line tool in continuous integration as a prompt-injection surface."
+    caption="The Lessons page, with a button to copy everything as Markdown or download lessons.md (fictional demo data)."
+  />
 
 The site runs entirely on GitHub: the collection and publishing run in
 <Term def="GitHub's built-in automation. You describe steps in a file, and GitHub runs them on a schedule or when something happens, with no server of your own.">GitHub Actions</Term>,
