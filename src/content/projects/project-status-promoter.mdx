@@ -1,0 +1,33 @@
+---
+title: "Project Status Promoter"
+summary: "A daily dashboard of your GitHub work, published as a sanitized static site. GitHub Copilot CLI writes the summaries, GitHub Actions runs it on a schedule, and GitHub Pages hosts the result."
+tech:
+  ["GitHub Actions", "GitHub Pages", "GitHub Copilot CLI", "GitHub API", "Node.js"]
+status: "experimental"
+order: 6
+---
+
+**Project Status Promoter** answers the Friday question, _what did I ship this
+week?_, without anyone having to write it up. Once a day it collects activity
+from the GitHub API, asks the GitHub Copilot CLI to summarize it in plain
+language, and publishes a static dashboard to GitHub Pages.
+
+## How it works
+
+- **Collect:** a scheduled GitHub Actions workflow gathers recent activity
+  across your repositories through the GitHub API.
+- **Summarize:** the GitHub Copilot CLI turns raw activity into short,
+  readable status summaries.
+- **Publish:** the result is built as a static site and deployed to GitHub
+  Pages.
+
+## Privacy by design
+
+The dashboard is meant to be shared, so a privacy layer decides what is allowed
+to appear, and a leak test runs before every publish. If something that should
+stay private shows up in the output, the publish stops.
+
+## Status
+
+This project is experimental and its source is not public yet. The
+announcement post will be linked here once it is published.

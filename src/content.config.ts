@@ -35,6 +35,7 @@ const projects = defineCollection({
       .object({
         title: z.string(),
         summary: z.string(),
+        status: z.enum(["active", "maintained", "experimental"]),
         tech: z.array(z.string()).default([]),
         repoUrl: z.url().optional(),
         liveUrl: z.url().optional(),
