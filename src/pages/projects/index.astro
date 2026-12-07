@@ -25,6 +25,45 @@ const projects = (await getCollection("projects")).sort(
       </p>
     </header>
 
+    <aside
+      aria-labelledby="status-dashboard-heading"
+      class="border-azure-200 bg-azure-50 dark:border-azure-900 dark:bg-azure-950/40 mb-10 flex flex-col gap-4 rounded-xl border p-5 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <div class="min-w-0">
+        <h2
+          id="status-dashboard-heading"
+          class="text-ink-900 text-lg font-semibold dark:text-white"
+        >
+          See the live status of all my GitHub repositories
+        </h2>
+        <p class="text-ink-600 dark:text-ink-300 mt-1 text-sm">
+          The dashboard covers every repo. Private ones appear as numbers only.
+        </p>
+      </div>
+      <a
+        href="https://russrimm.github.io/ProjectStatusPromoter/#/projects"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Open the live status dashboard (external site, opens in a new tab)"
+        class="bg-azure-600 hover:bg-azure-700 inline-flex shrink-0 items-center justify-center gap-1 rounded-lg px-4 py-2 text-sm font-medium text-white transition"
+      >
+        Open dashboard
+        <svg
+          class="h-3.5 w-3.5"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M14 5h5v5m0-5L10 14M5 5v14h14"></path>
+        </svg>
+      </a>
+    </aside>
+
     {
       projects.length === 0 ? (
         <p class="text-ink-500 dark:text-ink-400">Projects coming soon.</p>
