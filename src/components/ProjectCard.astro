@@ -1,13 +1,14 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { Image } from "astro:assets";
+import StatusBadge from "@/components/StatusBadge.astro";
 
 interface Props {
   project: CollectionEntry<"projects">;
   headingLevel?: 2 | 3;
 }
 const { project, headingLevel = 3 } = Astro.props;
-const { title, summary, tech, repoUrl, liveUrl, image, imageAlt } =
+const { title, summary, status, tech, repoUrl, liveUrl, image, imageAlt } =
   project.data;
 const Heading = headingLevel === 2 ? "h2" : "h3";
 ---
@@ -38,6 +39,7 @@ const Heading = headingLevel === 2 ? "h2" : "h3";
         {title}
       </a>
     </Heading>
+    <StatusBadge status={status} />
     <p class="text-ink-600 dark:text-ink-300 flex-1 text-sm">{summary}</p>
 
     {

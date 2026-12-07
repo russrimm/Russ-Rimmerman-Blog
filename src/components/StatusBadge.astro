@@ -1,0 +1,28 @@
+---
+interface Props {
+  status: "active" | "maintained" | "experimental";
+}
+const { status } = Astro.props;
+
+const styles = {
+  active: {
+    label: "Active",
+    cls: "bg-emerald-50 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-950 dark:text-emerald-300 dark:ring-emerald-400/30",
+  },
+  maintained: {
+    label: "Maintained",
+    cls: "bg-azure-50 text-azure-800 ring-azure-600/20 dark:bg-azure-950 dark:text-azure-300 dark:ring-azure-400/30",
+  },
+  experimental: {
+    label: "Experimental",
+    cls: "bg-amber-50 text-amber-800 ring-amber-600/20 dark:bg-amber-950 dark:text-amber-300 dark:ring-amber-400/30",
+  },
+} as const;
+const { label, cls } = styles[status];
+---
+
+<span
+  class={`inline-flex w-fit items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${cls}`}
+>
+  <span class="sr-only">Status: </span>{label}
+</span>
