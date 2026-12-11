@@ -2,10 +2,9 @@
 title: "TestPilot: Test the Same Agent on Four Platforms"
 heroImage: ../../assets/blog/testpilot-same-agent-four-platforms.webp
 heroAlt: "Editorial illustration representing Multi-Agent Platform Testing."
-description: "TestPilot sends one prompt to the same agent on four platforms, checks the answer against the source, and shows time, cost, and model."
-pubDate: 2026-12-03
-updatedDate: 2026-12-06
-tags: ["GitHub Copilot", "Agents", "Copilot Studio", "Microsoft Foundry", "AI"]
+description: "TestPilot sends one prompt to the same agent on four platforms, checks the answer against the source, and shows time, cost, and model. Here's what it does, what it gives you, and how I built it."
+pubDate: 2026-12-10
+tags: ["GitHub Copilot", "Agents", "Vibe Coding", "Copilot Studio", "Microsoft Foundry", "AI"]
 draft: false
 featured: false
 ---
@@ -15,6 +14,11 @@ import Figure from "@/components/Figure.astro";
 import figTestpilotAgentTopology from "@/assets/blog/testpilot-same-agent-four-platforms/figure-testpilot-agent-topology.webp";
 import figModelChangeVerification from "@/assets/blog/testpilot-same-agent-four-platforms/figure-model-change-verification.webp";
 import figComparisonEvidenceFlow from "@/assets/blog/testpilot-same-agent-four-platforms/figure-comparison-evidence-flow.webp";
+import Screenshot from "@/components/Screenshot.astro";
+import sdkAgents from "@/assets/blog/testpilot-same-agent-four-platforms/testpilot-sdk-agents.webp";
+import compareSameQuestion from "@/assets/blog/testpilot-same-agent-four-platforms/compare-same-question.webp";
+import monitoring from "@/assets/blog/testpilot-same-agent-four-platforms/monitoring-dashboard.webp";
+import platformDifferences from "@/assets/blog/testpilot-same-agent-four-platforms/platform-differences.webp";
 
 I wanted to test the same agent on four platforms without retyping prompts or
 keeping a separate set of notes. That meant sending the same question at the same
@@ -25,11 +29,23 @@ The same prompt isn't enough for a fair comparison. The agents must use identica
 models, too. This post explains the testing workflow, not results from runs that
 used different models.
 
-This post covers what TestPilot does and why I built it. How it got built, with
-GitHub Copilot and without me writing the code, is in
-[TestPilot, an agent testing and comparison tool](/blog/rip-the-band-aid-off-github-copilot-agent/).
+I also didn't write the code. On the evening of Sunday, November 8, I typed one
+sentence into GitHub Copilot:
 
-*Verified against Microsoft Learn on 2026-11-30.*
+> I just installed GitHub Copilot SDK. I want to build an app that demonstrates a variety of agents that are commonly built in all verticals, and some in oil & gas, and some in energy, using Microsoft's agent SDKs.
+
+About three and a half hours later, version 1.0.0 was in a GitHub repository.
+Over the next three days the same agents appeared on four platforms, side by side
+in one web app. I called it Bropilot at first. It's TestPilot now. This post
+covers what it does, what you get from it, and how it got built.
+
+This post is written for someone who has never written code. Any word with a
+dotted underline is one you can hover over, or tap on a phone, for a
+plain-language definition.
+
+*Verified against Microsoft Learn and GitHub Docs on 2026-12-10. These products
+change quickly, so check the linked docs before you build a process on any of
+this.*
 
 ## Why I built it
 
@@ -104,12 +120,34 @@ TestPilot lives in a private
 <Term def="A project's folder plus the saved history of every change made to it.">repository</Term>,
 so I'm not linking it. This post shows what it does rather than how it's wired.
 
+<Screenshot
+  src={sdkAgents}
+  alt="Bropilot's agent gallery listing five agents on the left, with the Induced Seismicity Monitor's answer on the right: 158 earthquakes of magnitude 2 or larger in the Permian Basin over 30 days, a weekly trend table, the largest event, and caveats."
+  caption="The first version, still named Bropilot. The seismicity agent's count of 158 matched the USGS count for the same window, which I captured next to it as proof."
+/>
+
+Each platform differs in more than where it runs. The Compare tab's platform
+matrix lays out how each one gets live data, which steps you can inspect, what
+usage it reports, how it's authored, and how you sign in.
+
+<Screenshot
+  src={platformDifferences}
+  alt="TestPilot's Compare tab with a question box above a table comparing the four agent types on where each runs, how it gets live data, which steps you can inspect, what usage it reports, how it is authored, its model, how you sign in, and where users reach it."
+  caption="The Compare tab's platform matrix. The third column's runtime reads 'GitHub Copilot harness,' the name in use when I captured this. Microsoft Learn's main pages now say Microsoft Copilot harness, though some admin pages still use the older name."
+/>
+
 ## One question across four platforms
 
 The Compare tab is the reason TestPilot exists. Pick an agent and it shows the
 original question plus two follow-ups written for that agent. You can edit any of
 them. Ask one question or all three, and the same text goes to every platform at
 the same moment.
+
+<Screenshot
+  src={compareSameQuestion}
+  alt="The Compare tab with the Induced Seismicity Monitor selected, one Permian Basin question sent to four agents, side-by-side answers marked correct, wrong, declined to guess, and correct, and a scorecard of time, steps, and cost per turn."
+  caption="One question, four platforms, one scorecard. The standard harness agent in this early run answered 23 where USGS counted 157."
+/>
 
 Each answer comes back with its time, the tool steps the platform reports, and a
 cost labeled by how I got the number: measured, calculated, estimated, or
@@ -164,11 +202,101 @@ individual tests, not a comparison of accuracy, speed, or cost.
   tokens, and AI credits for every agent, plus a health check on each public
   data source.
 
+<Screenshot
+  src={monitoring}
+  alt="Bropilot's Monitoring tab with an all-systems-healthy banner, tiles for turns, success rate, latency, tool calls, AI credits, and tokens, a turns-over-time chart, and a table of live data sources with status, latency, and uptime."
+  caption="The Monitoring tab from the first night: agent health, speed, and cost, plus a health check on every public data source."
+/>
+
 <Figure
   src={figComparisonEvidenceFlow}
   alt="A comparison workflow links each agent answer to source evidence, platform-specific cost treatment, and shared monitoring metrics."
   caption="Each result retains source evidence and clearly labels how its cost was derived."
 />
+
+## Features and benefits
+
+| Feature | What you get |
+| --- | --- |
+| Six live-data specialists plus Mission Control | Realistic agents to test with, and one merged brief from several of them |
+| Same question to every platform at once | A fair, timed comparison without retyping or drifting data |
+| Answer checks against the public source | A prompt to read the answer closely when it's wrong or declined |
+| Labeled costs (measured, calculated, estimated, unknown) | Numbers you can trust because you know how each was derived |
+| Per-agent model label and Change model | A way to try another model without leaving the app |
+| Monitoring tab | Health, speed, errors, and usage in one place |
+| Everything in one app | One set of notes instead of four separate chat windows |
+
+What matters most is what you stop doing: you stop copying prompts between
+portals, and you stop guessing which meter produced which number.
+
+## How it got built
+
+Agents are one thing you can ask for, and TestPilot runs its specialists on four
+kinds of them. I asked for each in plain English, and Copilot did the
+platform-specific work, mostly by running
+<Term def="A program you run by typing commands instead of clicking buttons.">command-line interface ("CLI")</Term>
+tools: it wrote the app and each agent's tools, packaged and published the
+Copilot Studio agents with the Power Platform CLI, and set up a Foundry project
+and model deployment before deploying each agent with the Azure Developer CLI.
+
+One step needed my hands. The Power Platform CLI reference lists no command for
+attaching a tool server to a Copilot Studio agent, so I did it in the Copilot
+Studio interface for the first agent of each kind, and Copilot scripted the
+rest. A temporary tunnel was also a single point of failure, so Copilot later
+moved the tool server to Azure Container Apps.
+
+The Compare tab then checked the results. Across three runs of the three
+questions that have an independent check (USGS earthquake counts, the newest
+entries in the U.S. government's known-exploited-vulnerabilities list, and
+National Weather Service alerts), all 36 answers across the four platforms
+checked out. The more useful result came earlier. Before they had any tools, the
+standard Copilot Studio agent for seismicity answered 38 earthquakes where USGS
+counted 158, and the Microsoft Copilot harness agent declined to give a number.
+Once both could call the same tools as the SDK agents, they matched. What
+decided accuracy was whether the agent could reach the source, not which
+platform it ran on. Nine questions per platform, scored by string matching on
+platforms that ran different models, is a small sample, so read this as right
+most of the time.
+
+Costs need the same care. In my November 10 runs, a turn on the SDK or Foundry
+came to between about half a cent and three cents. Copilot Studio's Microsoft
+Copilot harness bills in Copilot Credits for
+[building, testing, and running](https://learn.microsoft.com/en-us/power-platform/admin/manage-usage-microsoft-copilot-harness),
+so check the Power Platform admin center before you scale anything. I go deeper
+in
+[Managing GitHub Copilot Credit Consumption](/blog/managing-github-copilot-credit-consumption/)
+and [Estimating Copilot Studio Agent Costs](/blog/estimating-copilot-studio-agent-costs/).
+
+This isn't the first thing I've built this way. A customer's Excel tracker became
+[a working app in 25 minutes](/blog/excel-compliance-calendar-managed-app/), one
+Sunday produced
+[six business apps](/blog/six-copilot-studio-apps-one-sunday/), and
+[InfiniAIBook and Portal 360° shipped with GitHub Copilot](/blog/shipping-infiniaibook-and-portal-360/).
+The method doesn't change: say what you want, and say what done looks like. The
+Copilot Studio agents Copilot made are ordinary Copilot Studio agents that I can
+open and edit by hand, so no-code got me to a low-code destination faster than I
+would have alone.
+
+### Four basics that carried the build
+
+- **Skills.** A short written procedure Copilot loads only when a job calls for
+  it ([About agent skills](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills)).
+  I used `/azure-cost` to document costs and the Microsoft Foundry skill to guide
+  the Foundry deployment. My
+  [customization quickstart](/blog/customizing-github-copilot-app-quickstart/)
+  shows how to add your own.
+- **Model selection.** Answers differ partly because of the platform and partly
+  because of the model, and models bill differently, so the choice is a cost
+  decision too. I compared two on the same prompt in
+  [Sonnet 5.5 vs Opus 5.5](/blog/sonnet-5-5-vs-opus-5-5-energy-profit-twin/).
+- **Worktrees.** A second working copy of your project in its own folder and
+  branch ([Working with agent sessions](https://docs.github.com/en/copilot/how-tos/github-copilot-app/agent-sessions)).
+  On November 13, Copilot fixed dropdown colors and added Compare questions at
+  the same time without the two changes colliding.
+- **GitHub.** The history of every change, a pull request to review before each
+  change joins the main copy, and releases that mark what shipped: 1.0.0 that
+  first night, 1.12.0 three days later. The SDK agents also run on my GitHub
+  sign-in and Copilot plan, which is where their usage is metered.
 
 ## Your next step
 
