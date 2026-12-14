@@ -1,0 +1,155 @@
+name: Verify Copilot platform chart
+
+# Weekly accuracy check of /copilot-agentic-platform/ against official sources
+# (Microsoft 365 Roadmap and Azure Updates feeds, Microsoft Learn, GitHub
+# changelog and docs). It reports; it never edits main and never merges.
+#
+#   verify  - read-only. Runs scripts/verify-copilot-platform.mjs, writes the
+#             run summary, and uploads the report as an artifact.
+#   publish - the only job with write access. Opens or updates ONE draft pull
+#             request (or ONE issue when a pull request is not possible).
+#
+# Optional judgment step (Azure OpenAI, Microsoft Entra ID via OIDC, no API key).
+# It reuses the identity and variables from "Generate hero images":
+#   secrets:   AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID
+#   variables: AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_CHAT_DEPLOYMENT
+#              (optional: AZURE_OPENAI_API_VERSION)
+# Without them the deterministic checks still run and the report says the
+# judgment step was skipped.
+#
+# One-time repository setting for the pull request: Settings > Actions >
+# General > "Allow GitHub Actions to create and approve pull requests". If it is
+# off, the publish job falls back to a tracking issue.
+#
+# See "Weekly accuracy check of the Copilot platform chart" in README.md.
+
+on:
+  schedule:
+    # Mondays 12:17 UTC (07:17 CDT / 06:17 CST), after the daily 11:00 UTC
+    # publish run and away from the top of the hour, when scheduled runs queue.
+    - cron: "17 12 * * 1"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Report only: do not create or update the tracking pull request or issue"
+        type: boolean
+        default: false
+      use_llm:
+        description: "Run the Azure OpenAI judgment step (main branch only; needs the Azure variables)"
+        type: boolean
+        default: true
+
+concurrency:
+  group: verify-copilot-platform
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify against official sources
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write # Entra ID OIDC token for the optional judgment step
+    outputs:
+      actionable: ${{ steps.verify.outputs.actionable }}
+      has_patch: ${{ steps.verify.outputs.has_patch }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The federated credential trusts refs/heads/main only, so the judgment
+      # step is skipped on any other ref instead of failing the run.
+      - name: Azure login (OIDC)
+        id: azure
+        if: >-
+          github.ref == 'refs/heads/main' &&
+          github.event.inputs.use_llm != 'false' &&
+          vars.AZURE_OPENAI_ENDPOINT != ''
+        continue-on-error: true
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Verify the chart
+        id: verify
+        env:
+          AZURE_LOGIN_OUTCOME: ${{ steps.azure.outcome }}
+          AZURE_OPENAI_ENDPOINT: ${{ vars.AZURE_OPENAI_ENDPOINT }}
+          AZURE_OPENAI_CHAT_DEPLOYMENT: ${{ vars.AZURE_OPENAI_CHAT_DEPLOYMENT || secrets.AZURE_OPENAI_CHAT_DEPLOYMENT }}
+          AZURE_OPENAI_API_VERSION: ${{ vars.AZURE_OPENAI_API_VERSION }}
+        run: |
+          args=""
+          if [ "$AZURE_LOGIN_OUTCOME" != "success" ]; then
+            args="--no-llm"
+          fi
+          # shellcheck disable=SC2086
+          node scripts/verify-copilot-platform.mjs --out verify-output $args
+
+      - name: Write run summary
+        if: always()
+        run: |
+          if [ -f verify-output/report.md ]; then
+            cat verify-output/report.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "The verification did not produce a report. See the step log." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: copilot-platform-verification
+          path: verify-output
+          if-no-files-found: warn
+          retention-days: 30
+
+  publish:
+    name: Open or update the tracking pull request
+    needs: verify
+    if: >-
+      needs.verify.result == 'success' &&
+      github.ref == 'refs/heads/main' &&
+      github.event.inputs.dry_run != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # push the bot branch only; main is never pushed
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Download report
+        uses: actions/download-artifact@v5
+        with:
+          name: copilot-platform-verification
+          path: verify-output
+
+      - name: Open or update the tracking pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/publish-platform-report.mjs --dir verify-output

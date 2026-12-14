@@ -576,6 +576,132 @@ updating either review. The desktop-app GA record confirms the same June 17,
 2026 announcement, not a second launch. This module does not infer or overwrite
 lifecycle changes for unmatched roadmap entries.
 
+## Weekly accuracy check of the Copilot platform chart
+
+The `Verify Copilot platform chart` workflow
+(`.github/workflows/verify-copilot-platform.yml`) re-checks
+`/copilot-agentic-platform/` against official sources every **Monday at 12:17
+UTC** (07:17 CDT / 06:17 CST). It also runs on demand from **Actions > Verify
+Copilot platform chart > Run workflow**. It reports and proposes; it never
+merges, never pushes to `main`, and never changes anything it could not verify.
+
+**No automation can guarantee that the page is 100% accurate.** The report is
+built to show where that is not yet proven: any chart entry without an exact
+official lifecycle source is listed as **Unverified**, not passed.
+
+### What it checks
+
+| Check                        | How                                                                                                                                                                                                                                                  | Result                                        |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Chart lifecycle labels       | Every catalog entry is matched to an exact official source: its Microsoft 365 Roadmap `statusRecord`, an Azure Updates record, or an adjudicated Learn or changelog page. Sources are re-fetched and compared with the stored decision and baseline. | Verified, Changed, Broken, or Unverified      |
+| Roadmap records              | Each record in `roadmap.js` is read from the official Microsoft 365 Roadmap feed. Status, Preview and general availability months, modified date, clouds, platforms, and title are compared field by field.                                          | Changed, with the feed value as evidence      |
+| Links                        | Every external link on the page is requested: HTTP status, redirect chain, destination, section anchors, and whether the page title still matches the link's description.                                                                            | Broken, Changed (moved, anchor, title), or OK |
+| Product names                | Display text is checked against a short list of official names and spellings (for example Microsoft 365 Copilot, Copilot Studio, Microsoft Foundry, GitHub Copilot) and a list of retired names. Source titles quoted verbatim are excluded.         | Changed                                       |
+| Preview audit and data tests | `lifecycleReport` (every Preview-bearing field has a recorded disposition) and the existing `test:copilot-releases` and `test:roadmap` tests.                                                                                                        | Changed (high) if they fail                   |
+| Evidence age and consistency | Adjudication dates older than 30 days, and page-level claims such as the product count.                                                                                                                                                              | Unverified or Changed                         |
+| Newer upstream activity      | New GitHub changelog entries about Copilot and recently modified, untracked Microsoft 365 Roadmap records mentioning Copilot since the last review.                                                                                                  | Listed for review; never counted as a finding |
+
+Every finding cites the source URL and the exact evidence (the feed values or
+the quoted sentence), so you can confirm it by hand.
+
+**Result vocabulary.** **Verified**: a deterministic check against an official
+source succeeded this run. **Corroborated**: a sentence on the product's own
+documentation page names it and states the lifecycle, found by text match or by
+the judgment step; the quote is matched word for word on the page.
+**Changed**: an official source disagrees with, or has changed since, the page.
+**Broken**: a source or link no longer resolves. **Unverified**: no exact
+official source proves the label, or the source could not be read this run.
+Severity is high (label or status contradicts a source, or a link is gone),
+medium (source updated after adjudication, outdated name, anchor missing,
+judgment-step contradiction), or low (moved link, retitled record,
+capitalization, content changed with no date to compare). A pull request or
+issue is opened or updated only for high and medium findings or when a patch
+exists.
+
+### The judgment step (optional)
+
+For entries that no deterministic check settles, the workflow can ask an Azure
+OpenAI chat deployment whether excerpts copied from the entry's documentation
+page support the label. The model sees only those excerpts. Its answer is used
+only when its quote appears word for word in the excerpts and says something
+consistent with its verdict; anything else is discarded. A contradiction is a
+finding that cites the quote and URL for a person to confirm. The model never
+edits the page.
+
+### Reports and the tracking pull request
+
+- **Run summary.** The full report is written to the run's summary page and
+  attached as the `copilot-platform-verification` artifact for 30 days
+  (`report.json`, `report.md`, `proposed.patch`, and the tracker bodies).
+- **One tracker.** When there are high or medium findings or a patch, the
+  `publish` job opens one **draft** pull request on the fixed branch
+  `automation/copilot-platform-accuracy`, or updates it the next week. If the
+  pull request cannot be created, it uses a single tracking issue instead. It
+  never opens a second tracker while one is open. If a person has pushed
+  commits to the bot branch, the workflow does not overwrite them and only
+  updates the description.
+- **Proposed corrections.** When the official roadmap feed disagrees with
+  `roadmap.js`, the patch copies the feed's status, months, modified date, and
+  clouds/platforms into the record, and updates the catalog label in `index.html`
+  for entries that follow that record through `statusRecord`. Before proposing it,
+  the workflow applies it to a clean copy, checks that the files still load, and
+  runs `test:copilot-releases` and `test:roadmap`. Some tests pin the previous
+  values (for example the Preview and GA months of one record); when they fail
+  only for that reason, the pull request lists them so you can update the
+  assertions. The patch never rewrites the scoped `note` text or the `checked`
+  dates: reread each note, then update the dates, after you have confirmed the
+  source.
+- Checks do not start automatically on a pull request opened with the workflow
+  token. Close and reopen the pull request to run them.
+
+### Setup
+
+1. **Allow the pull request.** Settings > Actions > General > Workflow
+   permissions > **Allow GitHub Actions to create and approve pull requests**.
+   Without it the workflow opens an issue instead.
+2. **Optional judgment step.** It reuses the setup from
+   [Auto-generating blog hero images](#auto-generating-blog-hero-images): the
+   secrets `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, the
+   variables `AZURE_OPENAI_ENDPOINT` and `AZURE_OPENAI_CHAT_DEPLOYMENT` (or a
+   secret with that name), and optionally `AZURE_OPENAI_API_VERSION`. The identity
+   needs the **Cognitive Services OpenAI User** role. Without these the other
+   checks still run and the report says the judgment step was skipped. The
+   federated credential trusts `main`, so manual runs from other branches skip it.
+
+The workflow uses `contents: read` everywhere except the `publish` job
+(`contents`, `pull-requests`, and `issues` write, used only to push the bot
+branch and manage the tracker). `id-token: write` is granted only to the
+read-only `verify` job.
+
+### Run it manually
+
+- **From GitHub:** Actions > Verify Copilot platform chart > Run workflow. Check
+  **dry_run** to get the report and artifact without creating or updating a
+  pull request or issue. Uncheck **use_llm** to skip the judgment step.
+- **From your machine** (reads public official sources only; writes nothing
+  outside the output folder and never touches GitHub):
+
+  ```bash
+  npm run verify:platform -- --no-llm --out verify-output
+  ```
+
+  Other options: `--skip-links`, `--skip-upstream`, `--skip-tests`,
+  `--llm-limit <n>`, `--concurrency <n>`, `--fail-on-findings`. A full run takes
+  about three minutes. For the judgment step locally, run `az login` and set
+  `AZURE_OPENAI_ENDPOINT` and `AZURE_OPENAI_CHAT_DEPLOYMENT` in `.env.local`.
+
+### Maintaining it
+
+- `npm run test:platform-verify` covers the checks, the report, the patch gate,
+  and the publication rules with stubbed network and GitHub commands. It also
+  runs in `npm test`.
+- After you review a flagged source, refresh its fingerprint in
+  `scripts/fixtures/copilot-lifecycle-sources.json` as described in
+  [Copilot platform release evidence](#copilot-platform-release-evidence).
+- Add a product to the official-name check in
+  `scripts/lib/platform-names.mjs` only when you are certain of its exact
+  spelling. Verify names with Microsoft Learn first.
+
 ## License
 
 MIT © Russ Rimmerman
