@@ -54,7 +54,7 @@ export const normalizeQuote = value =>
 const GA = /\bgenerally available\b|\bgeneral availability\b|\bGA\b/i;
 const PREVIEW = /\bpreview\b/i;
 const EARLIER =
-  /\bpreview\b|\bin development\b|\bnot yet available\b|\bcoming soon\b|\bretir/i;
+  /\bpreview\b|\bin development\b|\bcoming soon\b|\bretir|\b(?:not|isn['\u2019]t)\s+(?:yet\s+)?(?:generally\s+)?available\b/i;
 const AVAILABLE =
   /\bavailable\b|\brolling out\b|\brollout\b|\bgenerally available\b/i;
 const RETIRING =
@@ -105,6 +105,14 @@ export function validateLlmVerdict(raw, { claim, excerpts }) {
   if (!required.test(quote)) {
     return none("quote does not state a lifecycle consistent with the verdict");
   }
+  // "Not generally available yet" contains the words of the label it denies.
+  if (
+    verdict === "supports" &&
+    claim !== "retiring" &&
+    (NEGATION.test(quote) || FUTURE.test(quote))
+  ) {
+    return none("quote is negated or describes a future state");
+  }
   return {
     verdict,
     quote,
@@ -112,13 +120,24 @@ export function validateLlmVerdict(raw, { claim, excerpts }) {
   };
 }
 
-// Deterministic first pass: a sentence on the product's OWN documentation page
-// that names the product and states its lifecycle in the present tense. It only
-// applies to dedicated pages whose title names the product, and it declines any
-// sentence that mixes generally available and preview wording.
+// Deterministic first pass: a whole sentence on the product's OWN documentation
+// page that names the product and states its lifecycle in the present tense. It
+// only applies to dedicated pages whose title names the product. It declines
+// negated or future wording, partial sentences, and any sentence that mixes
+// generally available and preview wording.
 const FUTURE =
   /\b(?:will|going to|planned|expected|upcoming|soon|target(?:ed)?)\b/i;
+const NEGATION =
+  /\b(?:not|no longer|never|yet|until|without|cannot)\b|n['\u2019]t\b/i;
 const STATES = { ga: GA, preview: PREVIEW };
+const WHOLE_SENTENCE = /^[A-Z0-9][\s\S]*[.!?]$/;
+const STATES_FACT = /\b(?:is|are|was|were|has|have|became|reached|now)\b/i;
+
+const isStatement = sentence =>
+  sentence.length <= 300 &&
+  !sentence.includes("\u2026") &&
+  WHOLE_SENTENCE.test(sentence) &&
+  STATES_FACT.test(sentence);
 
 export function corroborateByText({ name, claim, excerpts, pageTitle, match }) {
   const wanted = STATES[claim];
@@ -129,10 +148,12 @@ export function corroborateByText({ name, claim, excerpts, pageTitle, match }) {
   const opposite = claim === "ga" ? PREVIEW : GA;
   const quote = excerpts.find(
     sentence =>
+      isStatement(sentence) &&
       normalizeQuote(sentence).includes(short) &&
       wanted.test(sentence) &&
       !opposite.test(sentence) &&
-      !FUTURE.test(sentence)
+      !FUTURE.test(sentence) &&
+      !NEGATION.test(sentence)
   );
   return quote
     ? {
@@ -163,10 +184,17 @@ export async function runLlmChecks({
     skippedByLimit: Math.max(0, items.length - limit),
   };
   const verdicts = new Map();
+  const ask = async item => {
+    try {
+      return await chat(buildLlmRequest(item));
+    } catch {
+      return null;
+    }
+  };
   await mapPool(items.slice(0, limit), concurrency, async item => {
     stats.requested++;
-    let reply = await chat(buildLlmRequest(item));
-    if (reply === null) reply = await chat(buildLlmRequest(item));
+    let reply = await ask(item);
+    if (reply === null) reply = await ask(item);
     if (reply === null) {
       stats.failures++;
       return;

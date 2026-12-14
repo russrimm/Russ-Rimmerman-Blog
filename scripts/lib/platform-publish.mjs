@@ -61,7 +61,7 @@ export async function publish({
           "--state",
           "open",
           "--json",
-          "number,url",
+          "number,url,isCrossRepository",
         ],
         { allowFail: true }
       )
@@ -88,7 +88,9 @@ export async function publish({
     ).stdout,
     []
   );
-  const openPr = prs[0] ?? null;
+  // `--head` matches the branch name only, so a pull request from a fork that
+  // happens to use the same name must never be taken for ours.
+  const openPr = prs.find(pr => pr.isCrossRepository === false) ?? null;
   const openIssue = issues.find(issue => issue.title === ISSUE_TITLE) ?? null;
   const plan = planPublication({ actionable, hasPatch, openPr, openIssue });
   log(`Plan: ${plan.action}`);
@@ -118,21 +120,27 @@ export async function publish({
       : [];
 
   const updateBranch = async () => {
-    await git(["fetch", "--no-tags", "origin", base], { allowFail: true });
-    const remote = await git(
-      [
+    await git(["fetch", "--no-tags", "origin", base]);
+    // Exit code 2 means the branch does not exist yet. Any other failure is an
+    // error: it must never be read as "no commits from a person".
+    const exists = await git(
+      ["ls-remote", "--exit-code", "--heads", "origin", BRANCH],
+      { allowFail: true }
+    );
+    if (![0, 2].includes(exists.code)) {
+      throw new Error(
+        `could not query origin for ${BRANCH}: ${(exists.stderr || "").trim().slice(0, 200)}`
+      );
+    }
+    if (exists.code === 0) {
+      await git([
         "fetch",
         "--no-tags",
         "origin",
-        `${BRANCH}:refs/remotes/origin/${BRANCH}`,
-      ],
-      { allowFail: true }
-    );
-    if (remote.code === 0) {
+        `+${BRANCH}:refs/remotes/origin/${BRANCH}`,
+      ]);
       const authors = (
-        await git(["log", `origin/${base}..origin/${BRANCH}`, "--format=%ae"], {
-          allowFail: true,
-        })
+        await git(["log", `origin/${base}..origin/${BRANCH}`, "--format=%ae"])
       ).stdout
         .split("\n")
         .map(line => line.trim())
@@ -175,7 +183,14 @@ export async function publish({
   };
 
   if (plan.action === "update-pr") {
-    if (plan.updateBranch) await updateBranch();
+    if (plan.updateBranch) {
+      try {
+        await updateBranch();
+      } catch (error) {
+        // Updating the description is still useful; the branch is left alone.
+        notes.push(`The branch was not updated: ${error.message}`);
+      }
+    }
     await gh(["pr", "edit", String(openPr.number), "--body-file", bodies.pr]);
     return { ...plan, url: openPr.url, notes };
   }

@@ -86,7 +86,16 @@ export function analyzeRoadmap({ records, items, rows, statusMap, products }) {
         analyses.push({
           ...base,
           outcome: "unmapped-status",
-          diffs: [{ field: "status", from: embedded.status, to: unknown[1] }],
+          diffs: [
+            {
+              field: "status",
+              from: embedded.status,
+              // The value comes from the feed; echo it only if it looks like a status.
+              to: /^[A-Za-z ]{1,30}$/.test(unknown[1])
+                ? unknown[1]
+                : "an unrecognized value",
+            },
+          ],
           severity: "high",
         });
       } else if (NO_MATCH.test(row.error || "")) {

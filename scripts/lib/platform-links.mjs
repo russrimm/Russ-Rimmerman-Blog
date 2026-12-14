@@ -134,8 +134,12 @@ const LIFECYCLE_GA = /\bGA\b/;
 const PRIORITY_WORDS =
   /\b(?:preview|generally available|general availability)\b/i;
 
+const CLIP = "\u2026";
+
 // Sentences that talk about lifecycle, copied verbatim so a human can search
-// for them on the source page.
+// for them on the source page. A sentence longer than `width` is cut on word
+// boundaries and marked with an ellipsis at each cut end, so a partial quote is
+// never mistaken for a whole sentence.
 export function lifecycleExcerpts(text, { max = 12, width = 300 } = {}) {
   const seen = new Set();
   const matches = [];
@@ -148,9 +152,18 @@ export function lifecycleExcerpts(text, { max = 12, width = 300 } = {}) {
   }
   const clipped = matches.map(sentence => {
     if (sentence.length <= width) return sentence;
-    const at = sentence.search(LIFECYCLE_WORDS);
-    const start = Math.max(0, Math.min(at - 80, sentence.length - width));
-    return sentence.slice(start, start + width).trim();
+    const at = Math.max(0, sentence.search(LIFECYCLE_WORDS));
+    let start = Math.max(0, Math.min(at - 80, sentence.length - width));
+    let end = Math.min(sentence.length, start + width);
+    if (start > 0) {
+      const space = sentence.indexOf(" ", start);
+      if (space !== -1 && space < at) start = space + 1;
+    }
+    if (end < sentence.length) {
+      const space = sentence.lastIndexOf(" ", end);
+      if (space > at) end = space;
+    }
+    return `${start > 0 ? `${CLIP} ` : ""}${sentence.slice(start, end).trim()}${end < sentence.length ? ` ${CLIP}` : ""}`;
   });
   const ranked = [
     ...clipped.filter(s => PRIORITY_WORDS.test(s)),
@@ -158,6 +171,11 @@ export function lifecycleExcerpts(text, { max = 12, width = 300 } = {}) {
   ];
   return ranked.slice(0, max);
 }
+
+// Learn pages end with feedback prompts and link lists; they are not statements
+// about the product.
+const PAGE_FOOTER =
+  /\s(?:Feedback\s+)?Was this page helpful\?|\sAdditional resources\s/;
 
 const metaContent = (html, name) =>
   html.match(
@@ -176,7 +194,9 @@ export function extractPageEvidence(html, { fragment = null } = {}) {
   const main =
     withoutChrome.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ??
     withoutChrome;
-  const body = innerText(main);
+  let body = innerText(main);
+  const footer = body.search(PAGE_FOOTER);
+  if (footer > 200) body = body.slice(0, footer);
   return {
     title: title ? innerText(title) : null,
     h1: h1 ? innerText(h1) : null,
@@ -356,9 +376,16 @@ export async function checkLink(url, options = {}) {
     }
     const type = response.headers.get("content-type") || "";
     if (type.includes("html")) {
-      const evidence = extractPageEvidence(await readText(response), {
-        fragment,
-      });
+      let evidence;
+      try {
+        evidence = extractPageEvidence(await readText(response), { fragment });
+      } catch (error) {
+        // A body that stalls or is cut off must not end the whole run.
+        return fail(
+          "unreachable",
+          `The page body could not be read: ${error.message}`
+        );
+      }
       result.evidence = evidence;
       result.pageTitle = evidence.h1 || evidence.title;
       if (fragment && evidence.hasFragment === false) {
@@ -418,10 +445,26 @@ export async function mapPool(items, limit, task) {
 
 export async function checkLinks(urls, options = {}) {
   const { concurrency = 6, expectedTitles = new Map(), ...rest } = options;
-  return mapPool(urls, concurrency, url =>
-    checkLink(url, {
-      ...rest,
-      expectedTitle: expectedTitles.get(splitFragment(url).base) ?? null,
-    })
-  );
+  return mapPool(urls, concurrency, async url => {
+    try {
+      return await checkLink(url, {
+        ...rest,
+        expectedTitle: expectedTitles.get(splitFragment(url).base) ?? null,
+      });
+    } catch (error) {
+      // One unexpected failure becomes one unreachable row, never a crash.
+      return {
+        url,
+        outcome: "unreachable",
+        status: null,
+        finalUrl: url,
+        chain: [],
+        issues: [
+          { code: "unreachable", detail: `Check failed: ${error.message}` },
+        ],
+        pageTitle: null,
+        evidence: null,
+      };
+    }
+  });
 }

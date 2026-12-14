@@ -15,6 +15,7 @@ import {
 import { gatePatch, failingTestNames } from "./lib/platform-gate.mjs";
 import {
   checkLink,
+  checkLinks,
   classifyUrl,
   extractPageEvidence,
   extractUrls,
@@ -43,6 +44,7 @@ import {
   categorizeItem,
   isActionable,
   renderMarkdown,
+  renderTable,
   renderTrackerBody,
 } from "./lib/platform-report.mjs";
 import {
@@ -979,6 +981,7 @@ function fakeRun({
   issues = [],
   humanAuthors = [],
   prCreateFails = false,
+  lsRemoteCode = 2,
 }) {
   const calls = [];
   const run = async (cmd, args) => {
@@ -988,6 +991,13 @@ function fakeRun({
     if (key === "gh pr list") return ok(JSON.stringify(prs));
     if (key === "gh issue list") return ok(JSON.stringify(issues));
     if (key === "gh label create") return ok();
+    if (cmd === "git" && args[0] === "ls-remote") {
+      return {
+        code: lsRemoteCode,
+        stdout: "",
+        stderr: lsRemoteCode > 2 ? "fatal: unable to access origin" : "",
+      };
+    }
     if (key === "gh pr create") {
       return prCreateFails
         ? {
@@ -1029,7 +1039,13 @@ test("publication creates one draft PR, never merges, never pushes the default b
 
 test("an open tracker is updated, not duplicated", async () => {
   const withPr = fakeRun({
-    prs: [{ number: 7, url: "https://github.com/o/r/pull/7" }],
+    prs: [
+      {
+        number: 7,
+        url: "https://github.com/o/r/pull/7",
+        isCrossRepository: false,
+      },
+    ],
   });
   const updated = await publish({
     run: withPr.run,
@@ -1078,8 +1094,9 @@ test("an open tracker is updated, not duplicated", async () => {
 
 test("a person's commits on the bot branch are never overwritten", async () => {
   const { run, calls } = fakeRun({
-    prs: [{ number: 7, url: "u" }],
+    prs: [{ number: 7, url: "u", isCrossRepository: false }],
     humanAuthors: [BOT_EMAIL, "person@example.com"],
+    lsRemoteCode: 0,
   });
   const result = await publish({
     run,
@@ -1162,6 +1179,257 @@ test("the patch gate rejects files that do not load and names tests that pin old
   assert.ok(pinned.failingTests.length >= 1);
 });
 
+// ------------------------------------------------- review regressions
+
+test("a page body that fails mid-read becomes one unreachable row, not a crash", async () => {
+  const failing = () =>
+    new Response(
+      new ReadableStream({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode("<html><main>"));
+          controller.error(new Error("terminated"));
+        },
+      }),
+      { status: 200, headers: { "content-type": "text/html" } }
+    );
+  const rows = await checkLinks(
+    ["https://learn.microsoft.com/a", "https://learn.microsoft.com/b"],
+    {
+      fetcher: async url =>
+        url.endsWith("/a") ? failing() : respond(html("<p>ok</p>")),
+      sleep: noSleep,
+    }
+  );
+  assert.deepEqual(
+    rows.map(row => row.outcome),
+    ["unreachable", "ok"]
+  );
+  assert.match(rows[0].issues[0].detail, /could not be read/);
+});
+
+test("excerpts are whole words and stop before the page footer", () => {
+  const long = `Foo Agent ${"is a very long descriptive clause ".repeat(20)}and is generally available in every cloud ${"with trailing words ".repeat(20)}end.`;
+  const [excerpt] = lifecycleExcerpts(long);
+  assert.ok(excerpt.startsWith("… ") && excerpt.endsWith(" …"));
+  const inner = excerpt.replace(/^… /, "").replace(/ …$/, "");
+  const at = long.indexOf(inner);
+  assert.ok(at > 0);
+  assert.equal(long[at - 1], " ");
+  assert.ok(
+    at + inner.length === long.length || long[at + inner.length] === " "
+  );
+
+  const evidence = extractPageEvidence(
+    `<main><h1>Foo</h1><p>${"Intro text. ".repeat(30)}Foo Agent is in preview.</p><h2>Feedback</h2><p>Was this page helpful? Foo Agent general availability overview links.</p></main>`
+  );
+  assert.equal(evidence.excerpts.length, 1);
+  assert.doesNotMatch(evidence.excerpts[0], /helpful|links/);
+});
+
+test("negated, future, partial, and footer sentences never corroborate a label", () => {
+  const base = {
+    name: "Foo Agent",
+    claim: "ga",
+    pageTitle: "Foo Agent overview",
+    match: "dedicated",
+  };
+  for (const sentence of [
+    "Foo Agent isn't generally available yet.",
+    "Foo Agent is not generally available.",
+    "Foo Agent will be generally available next year.",
+    "… Foo Agent is generally available in all clouds. Related …",
+    "Foo Agent product map Foo Agent general availability overview Feedback links",
+  ]) {
+    assert.equal(
+      corroborateByText({ ...base, excerpts: [sentence] }),
+      null,
+      sentence
+    );
+  }
+  assert.equal(
+    corroborateByText({
+      ...base,
+      claim: "preview",
+      excerpts: ["Foo Agent is no longer in preview."],
+    }),
+    null
+  );
+  assert.ok(
+    corroborateByText({
+      ...base,
+      excerpts: ["Foo Agent is generally available in all clouds."],
+    })
+  );
+  const negated = ["Foo Agent isn't generally available yet."];
+  const reply = validateLlmVerdict(
+    { verdict: "supports", quote: negated[0], note: "" },
+    { claim: "ga", excerpts: negated }
+  );
+  assert.equal(reply.verdict, "no-evidence");
+  assert.match(reply.rejected, /negated/);
+  const denied = validateLlmVerdict(
+    { verdict: "contradicts", quote: negated[0], note: "" },
+    { claim: "ga", excerpts: negated }
+  );
+  assert.equal(denied.verdict, "contradicts");
+});
+
+test("a judgment call that throws is a failure, not a crash", async () => {
+  const { stats } = await runLlmChecks({
+    items: [{ id: "x", name: "X", claim: "ga", url: "u", excerpts }],
+    chat: async () => {
+      throw new Error("boom");
+    },
+  });
+  assert.equal(stats.failures, 1);
+});
+
+test("an Azure Updates record that regresses is never verified", () => {
+  const url = "https://learn.microsoft.com/a";
+  for (const status of ["In development", "In preview", "Something new"]) {
+    const result = cat(
+      "p-rev",
+      "ga",
+      ctxFor({
+        rows: {
+          [url]: {
+            kind: "azure",
+            id: "1",
+            outcome: "observed-not-reverified",
+            observed: { status, modified: "m" },
+          },
+        },
+      })
+    );
+    assert.deepEqual([result.category, result.severity], ["changed", "high"]);
+  }
+});
+
+test("untrusted text cannot mention, link, or autolink from tables", () => {
+  const table = renderTable(
+    [
+      {
+        severity: "high",
+        check: "link",
+        title:
+          "@octocat [click](https://evil.example) #1 https://evil.example/x",
+        proposal: "@octocat see https://evil.example/y",
+        sources: [{ url: "https://learn.microsoft.com/a_(b)", evidence: "e" }],
+      },
+    ],
+    5
+  );
+  assert.doesNotMatch(table, /(?<!\\)@octocat/);
+  assert.doesNotMatch(table, /\]\(https?:\/\/evil/);
+  assert.doesNotMatch(table, /https?:\/\/evil/);
+  assert.match(
+    table,
+    /\[source\]\(https:\/\/learn\.microsoft\.com\/a_%28b%29\)/
+  );
+});
+
+test("feed values that are not plain data are not echoed into the report", async () => {
+  const base = fakeFeeds();
+  const fetcher = async (target, options) => {
+    const url = new URL(target);
+    if (
+      url.pathname.endsWith("/api/v2/m365") &&
+      url.searchParams.has("$filter")
+    ) {
+      return new Response(
+        JSON.stringify({
+          value: [
+            {
+              id: 900001,
+              title: "Odd",
+              status: "@octocat [x](https://evil.example)",
+              modified: "<img src=x>",
+            },
+            {
+              id: "12;DROP",
+              title: "Skipped",
+              status: "Launched",
+              modified: "2026-12-10T00:00:00Z",
+            },
+            {
+              id: 900002,
+              title: "Fine",
+              status: "Launched",
+              modified: "2026-12-10T00:00:00Z",
+            },
+          ],
+        }),
+        { headers: { "content-type": "application/json" } }
+      );
+    }
+    return base(target, options);
+  };
+  const { report } = await verifyPlatform({
+    platform,
+    sources,
+    fetcher,
+    baseline: {},
+    now,
+    sleep: noSleep,
+  });
+  assert.deepEqual(
+    report.upstream.roadmap.map(r => [r.id, r.status, r.modified]),
+    [
+      ["900001", "unrecognized", "unknown date"],
+      ["900002", "Launched", "2026-12-10"],
+    ]
+  );
+});
+
+test("a fork's pull request with the same branch name is never taken for ours", async () => {
+  const { run, calls } = fakeRun({
+    prs: [
+      {
+        number: 3,
+        url: "https://github.com/o/r/pull/3",
+        isCrossRepository: true,
+      },
+    ],
+  });
+  const result = await publish({
+    run,
+    bodies,
+    patchFile: "p",
+    actionable: true,
+    hasPatch: true,
+  });
+  assert.equal(result.action, "create-pr");
+  assert.ok(!verbs(calls).includes("gh pr edit"));
+});
+
+test("an unreadable remote is never read as 'no commits from a person'", async () => {
+  const pushed = calls => calls.some(c => c[0] === "git" && c.includes("push"));
+  const update = fakeRun({
+    prs: [{ number: 7, url: "u", isCrossRepository: false }],
+    lsRemoteCode: 128,
+  });
+  const updated = await publish({
+    run: update.run,
+    bodies,
+    patchFile: "p",
+    actionable: true,
+    hasPatch: true,
+  });
+  assert.equal(updated.action, "update-pr");
+  assert.ok(!pushed(update.calls));
+  assert.match(updated.notes[0], /not updated/);
+
+  const create = fakeRun({ lsRemoteCode: 128 });
+  const fallback = await publish({
+    run: create.run,
+    bodies,
+    patchFile: "p",
+    actionable: true,
+    hasPatch: true,
+  });
+  assert.equal(fallback.action, "create-issue");
+  assert.ok(!pushed(create.calls));
+});
 // --------------------------------------------------------------- workflow
 
 test("the workflow keeps write access in the publish job and guards main", async () => {

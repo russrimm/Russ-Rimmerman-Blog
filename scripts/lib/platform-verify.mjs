@@ -116,13 +116,22 @@ async function scanUpstream({ fetcher, trackedRoadmapIds }) {
     url.searchParams.set("$top", "60");
     const { text } = await fetchOfficial(url.href, fetcher);
     result.roadmap = (JSON.parse(text).value ?? [])
-      .filter(record => !trackedRoadmapIds.has(String(record.id)))
+      .filter(
+        record =>
+          /^\d+$/.test(String(record.id)) &&
+          !trackedRoadmapIds.has(String(record.id))
+      )
       .slice(0, 15)
       .map(record => ({
         id: String(record.id),
         title: String(record.title ?? ""),
-        status: String(record.status ?? ""),
-        modified: String(record.modified ?? "").slice(0, 10),
+        // Feed values are shown as data; anything unexpected is not echoed.
+        status: /^[A-Za-z ]{1,30}$/.test(String(record.status))
+          ? String(record.status)
+          : "unrecognized",
+        modified: /^\d{4}-\d{2}-\d{2}/.test(String(record.modified))
+          ? String(record.modified).slice(0, 10)
+          : "unknown date",
         url: roadmapUrl(String(record.id)),
       }));
   } catch (error) {

@@ -12,7 +12,11 @@ export const CATEGORIES = [
   "unverified",
 ];
 export const SEVERITY_RANK = { high: 3, medium: 2, low: 1, info: 0 };
-export const AZURE_STATUS = { Launched: "ga", "In preview": "preview" };
+export const AZURE_STATUS = {
+  Launched: "ga",
+  "In preview": "preview",
+  "In development": "development",
+};
 export const BUCKET_LABELS = {
   verified: "Verified",
   corroborated: "Corroborated (quoted sentence)",
@@ -145,7 +149,8 @@ export function categorizeItem(product, ctx) {
         severity: "medium",
         reasonCode: "source-moved",
         reason: "The official source that supports this label has moved.",
-        proposal: `Point the review source at ${state.link.finalUrl}.`,
+        proposal:
+          "Point the review source at its permanent destination (see evidence).",
         sources: [{ url, evidence: state.detail }],
       });
     }
@@ -159,7 +164,8 @@ export function categorizeItem(product, ctx) {
     const { row } = state;
     if (row.kind === "azure") {
       const mapped = AZURE_STATUS[row.observed.status];
-      if (mapped && mapped !== review.status) {
+      // Only an exact match verifies; any other status is a change to review.
+      if (mapped !== review.status) {
         return done("changed", {
           method: "deterministic",
           severity: "high",
@@ -397,7 +403,7 @@ export function linkFindings(results, owners) {
           title: summary,
           proposal:
             issue.code === "moved"
-              ? `Replace the link with ${result.finalUrl}.`
+              ? "Replace the link with its permanent destination (see evidence)."
               : undefined,
           referencedBy: [...(owners.get(result.url) ?? [])].slice(0, 4),
           sources: [{ url: result.url, evidence: issue.detail }],
@@ -573,8 +579,22 @@ export function buildReport({
 
 const pipes = value => value.replaceAll("|", "\\|");
 
+// Plain-text sink for table cells and list items. Characters that start
+// markdown, mentions, issue references, or autolinks are neutralized, so a value
+// that was not written by us cannot render as a link or notify anyone.
+const MARKDOWN_SPECIALS = /[\\`*_\[\]()#@&<>|~]/g;
 const cell = value =>
-  pipes(collapse(String(value ?? "")))
+  collapse(String(value ?? ""))
+    .replace(
+      MARKDOWN_SPECIALS,
+      char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[char] ?? `\\${char}`
+    )
+    .replaceAll("://", ":&#47;&#47;");
+
+// Inline HTML sink (inside <summary>): only the HTML specials need escaping.
+const htmlText = value =>
+  collapse(String(value ?? ""))
+    .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
 
@@ -587,7 +607,10 @@ const code = (value, length = 240) => {
 
 const link = (url, label = "source") => {
   if (!url || !/^https:\/\//.test(url)) return "";
-  const safe = url.replace(/[()\s]/g, c => encodeURIComponent(c));
+  const safe = url.replace(
+    /[()\[\]<>`\s]/g,
+    char => `%${char.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0")}`
+  );
   return `[${label}](${safe})`;
 };
 
@@ -618,7 +641,7 @@ export function renderTable(findings, limit) {
   for (const f of shown.filter(item => item.group)) {
     lines.push(
       "",
-      `<details><summary>${cell(f.subject)}: ${f.group.length}</summary>`,
+      `<details><summary>${htmlText(f.subject)}: ${f.group.length}</summary>`,
       "",
       ...f.group.map(g => `- ${code(g.name, 120)} ${link(g.url)}`),
       "",
@@ -685,7 +708,7 @@ function renderUnverified(report) {
   const lines = ["### Unverified items", ""];
   for (const [reasonCode, members] of groups) {
     lines.push(
-      `<details><summary>${cell(titles[reasonCode] ?? reasonCode)}: ${members.length}</summary>`,
+      `<details><summary>${htmlText(titles[reasonCode] ?? reasonCode)}: ${members.length}</summary>`,
       "",
       members
         .map(m => `\`${pipes(collapse(m.name)).replaceAll("`", "'")}\``)
@@ -728,7 +751,7 @@ function renderUpstream(report) {
     lines.push(
       ...u.roadmap.map(
         r =>
-          `- ${r.modified} ${code(r.title, 160)} (${cell(r.status)}) ${link(r.url)}`
+          `- ${r.modified} ${code(r.title, 160)} (${code(r.status, 40)}) ${link(r.url)}`
       ),
       ""
     );

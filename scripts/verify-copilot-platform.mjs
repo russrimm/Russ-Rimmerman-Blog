@@ -170,11 +170,20 @@ async function main() {
   let patchText = null;
   if (patch.files) {
     log("Testing the proposed patch against the existing data tests");
-    const gate = await gatePatch({
-      repoRoot,
-      files: patch.files,
-      format: await roadmapFormatter(),
-    });
+    let gate;
+    try {
+      gate = await gatePatch({
+        repoRoot,
+        files: patch.files,
+        format: await roadmapFormatter(),
+      });
+    } catch (error) {
+      // The report is more valuable than the patch; never lose it to a gate error.
+      gate = {
+        ok: false,
+        rejected: `The patch could not be tested: ${error.message}`,
+      };
+    }
     if (gate.ok) {
       patchText = gate.patch;
       patch.summary.testsPassed = gate.testsPassed;
