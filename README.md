@@ -182,6 +182,36 @@ states, and only reports success when the provider confirms it.
 To test the function locally, run the SWA CLI (`swa start dist --api-location
 api`) after `npm run build`; the plain `astro dev` server does not serve `/api`.
 
+#### Emailing subscribers when a post goes live
+
+After a post goes live, the `Notify subscribers` workflow
+(`.github/workflows/notify-subscribers.yml`, backed by
+`scripts/notify-subscribers.mjs`) creates a Kit broadcast containing the post
+title, description, and a link. It runs once the site deploy finishes, after the
+daily scheduled publish, the manual **Publish or unpublish a post** workflow, or
+a push to `main` that flips a post from draft to live.
+
+It only acts on posts whose `draft` value changed from `true` (or missing) to
+live, skips any post that already has a Kit broadcast (matched on the
+description `Blog post: <slug>`), and refuses to run if more than three posts
+went live at once.
+
+Setup in **Settings → Secrets and variables → Actions**:
+
+| Kind     | Name                     | Value                                                                  |
+| -------- | ------------------------ | ---------------------------------------------------------------------- |
+| Secret   | `KIT_API_KEY`            | Kit API v4 key (required; without it the job warns and exits)          |
+| Variable | `KIT_NOTIFY_MODE`        | `draft` (default) creates an unsent draft; `send` schedules the email  |
+| Variable | `KIT_SEND_DELAY_MINUTES` | optional, `send` mode only, 5-1440, default 15 (time to cancel in Kit) |
+| Variable | `KIT_EMAIL_TEMPLATE_ID`  | optional numeric Kit email template ID                                 |
+| Variable | `SITE_URL`               | optional, defaults to `https://www.russrimmerman.com`                  |
+
+To roll it out safely, run **Notify subscribers** from the Actions tab with a
+post slug and `dry-run`, then `draft`, and review the draft in Kit. Once it
+looks right, set `KIT_NOTIFY_MODE` to `send`. In `send` mode the workflow waits
+for the post URL to respond before scheduling, so the email never links to a
+page that is not live yet.
+
 ## Auto-generating blog hero images
 
 Each blog post can have a `heroImage`. Instead of designing one by hand, the

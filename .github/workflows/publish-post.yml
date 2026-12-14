@@ -31,6 +31,7 @@ jobs:
       contents: write
     outputs:
       sha: ${{ steps.commit.outputs.sha }}
+      before: ${{ steps.commit.outputs.before }}
       changed: ${{ steps.commit.outputs.changed }}
     steps:
       - uses: actions/checkout@v5
@@ -82,6 +83,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo "before=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           git add src/content/blog
           git commit -m "Set $SLUG to $STATE" -m "Toggled via the publish-post workflow."
           git push origin HEAD:main
@@ -113,4 +115,16 @@ jobs:
     uses: ./.github/workflows/deploy-swa.yml
     with:
       ref: ${{ needs.update.outputs.sha }}
+    secrets: inherit
+
+  notify:
+    needs: [update, deploy]
+    if: needs.update.outputs.changed == 'true' && inputs.state == 'live'
+    name: Notify subscribers
+    permissions:
+      contents: read
+    uses: ./.github/workflows/notify-subscribers.yml
+    with:
+      before: ${{ needs.update.outputs.before }}
+      after: ${{ needs.update.outputs.sha }}
     secrets: inherit
