@@ -1,0 +1,102 @@
+---
+// Click-to-load YouTube video for use in MDX. The page makes no request to
+// YouTube until the reader selects Play, the same approach Comments.astro uses
+// for giscus. The player is served from the privacy-enhanced
+// youtube-nocookie.com domain, which public/staticwebapp.config.json must list
+// in the Content-Security-Policy frame-src directive.
+// Usage:
+//   import YouTubeEmbed from "@/components/YouTubeEmbed.astro";
+//   <YouTubeEmbed id="VIDEO_ID" title="Exact title of the video" />
+interface Props {
+  id: string;
+  title: string;
+  caption?: string;
+}
+
+const { id, title, caption } = Astro.props;
+
+if (!/^[\w-]{11}$/.test(id)) {
+  throw new Error(`YouTubeEmbed: "${id}" is not a valid YouTube video ID.`);
+}
+
+const embedSrc = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+const watchUrl = `https://youtu.be/${id}`;
+---
+
+<figure class="not-prose my-8">
+  <div
+    class="border-ink-200 bg-ink-100 dark:border-ink-800 dark:bg-ink-900 relative aspect-video w-full overflow-hidden rounded-xl border shadow-sm ring-1 ring-black/5 dark:ring-white/5"
+    data-youtube-frame
+  >
+    <button
+      type="button"
+      data-youtube-play
+      data-embed-src={embedSrc}
+      data-embed-title={title}
+      class="focus-visible:outline-azure-600 group hover:bg-ink-200/60 dark:hover:bg-ink-800/60 absolute inset-0 flex w-full flex-col items-center justify-center gap-3 px-4 text-center transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 noscript:hidden"
+    >
+      <span
+        aria-hidden="true"
+        class="bg-azure-600 group-hover:bg-azure-700 inline-flex size-12 shrink-0 items-center justify-center rounded-full text-white shadow-md transition-colors sm:size-16"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          class="ml-0.5 size-5 sm:size-7"
+        >
+          <path
+            d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.9-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"
+          ></path>
+        </svg>
+      </span>
+      <span
+        class="text-ink-900 line-clamp-3 text-sm font-semibold text-balance sm:text-base dark:text-white"
+      >
+        Play video: {title}
+      </span>
+    </button>
+    <p
+      class="text-ink-600 dark:text-ink-300 absolute inset-0 hidden items-center justify-center px-4 text-center text-sm noscript:flex"
+    >
+      Turn on JavaScript to play the video here, or use the YouTube link below.
+    </p>
+  </div>
+  <figcaption
+    class="text-ink-500 dark:text-ink-400 mt-3 text-center text-sm leading-relaxed"
+  >
+    {caption && <>{caption} </>}Playing the video connects your browser to
+    YouTube. You can also{" "}
+    <a
+      href={watchUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="text-azure-700 dark:text-azure-400 font-medium underline underline-offset-4"
+    >
+      watch it on YouTube
+    </a>.
+  </figcaption>
+</figure>
+
+<script>
+  document.addEventListener("click", event => {
+    if (!(event.target instanceof Element)) return;
+
+    const button = event.target.closest<HTMLButtonElement>(
+      "[data-youtube-play]"
+    );
+    const frame = button?.closest<HTMLElement>("[data-youtube-frame]");
+    if (!button || !frame) return;
+
+    const player = document.createElement("iframe");
+    player.src = button.dataset.embedSrc ?? "";
+    player.title = button.dataset.embedTitle ?? "YouTube video player";
+    player.allow =
+      "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    player.allowFullscreen = true;
+    player.referrerPolicy = "strict-origin-when-cross-origin";
+    player.className = "absolute inset-0 h-full w-full border-0";
+    button.replaceWith(player);
+    // Keep keyboard users in the player instead of dropping focus to the page.
+    player.focus();
+  });
+</script>
