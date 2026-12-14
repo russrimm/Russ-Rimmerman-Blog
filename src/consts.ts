@@ -26,10 +26,10 @@ export const NAV_LINKS = [
 ];
 
 // Standalone interactive chart (public/copilot-agentic-platform). It is
-// promoted as a header button rather than a regular text link.
+// promoted as a standalone homepage button.
 export const PLATFORM_CHART = {
   href: "/copilot-agentic-platform/",
-  label: "Platform chart",
+  label: "Microsoft Agentic Roadmap",
   description: "Explore the Microsoft Copilot and Agentic Platform chart",
 };
 
