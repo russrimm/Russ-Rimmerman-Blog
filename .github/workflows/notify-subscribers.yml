@@ -1,0 +1,84 @@
+name: Notify subscribers
+
+# Emails Kit subscribers about posts that just went live. Called after a deploy
+# by the publish workflows and the main-branch pipeline, and runnable by hand
+# from the Actions tab to test a single post.
+#
+# Behavior is controlled by the KIT_NOTIFY_MODE repository variable:
+#   draft (default)  create an unsent draft broadcast in Kit for review
+#   send             schedule the broadcast to send shortly after (cancelable in Kit)
+# Needs the KIT_API_KEY repository secret; without it the job warns and exits.
+on:
+  workflow_call:
+    inputs:
+      before:
+        description: Commit SHA before the change.
+        type: string
+        required: true
+      after:
+        description: Commit SHA that contains the newly live posts.
+        type: string
+        required: true
+    secrets:
+      KIT_API_KEY:
+        required: false
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "Post slug to notify about (for example: starting-a-new-blog)"
+        type: string
+        required: true
+      mode:
+        description: "dry-run prints only, draft creates an unsent Kit draft, send schedules the email"
+        type: choice
+        required: true
+        default: dry-run
+        options:
+          - dry-run
+          - draft
+          - send
+
+concurrency:
+  group: notify-subscribers
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    name: Notify Kit subscribers
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.after || github.sha }}
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Create Kit broadcasts for newly live posts
+        run: |
+          MODE="${INPUT_MODE:-${KIT_NOTIFY_MODE:-draft}}"
+          if [ -z "$KIT_API_KEY" ] && [ "$MODE" != "dry-run" ]; then
+            echo "::warning::KIT_API_KEY secret is not set, so no subscribers were notified."
+            exit 0
+          fi
+          if [ -n "$SLUG" ]; then
+            node scripts/notify-subscribers.mjs --slug "$SLUG" --mode "$MODE"
+          else
+            node scripts/notify-subscribers.mjs --before "$BEFORE" --after "$AFTER" --mode "$MODE"
+          fi
+        env:
+          KIT_API_KEY: ${{ secrets.KIT_API_KEY }}
+          KIT_NOTIFY_MODE: ${{ vars.KIT_NOTIFY_MODE }}
+          KIT_EMAIL_TEMPLATE_ID: ${{ vars.KIT_EMAIL_TEMPLATE_ID }}
+          KIT_SEND_DELAY_MINUTES: ${{ vars.KIT_SEND_DELAY_MINUTES }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          INPUT_MODE: ${{ inputs.mode }}
+          SLUG: ${{ inputs.slug }}
+          BEFORE: ${{ inputs.before }}
+          AFTER: ${{ inputs.after }}

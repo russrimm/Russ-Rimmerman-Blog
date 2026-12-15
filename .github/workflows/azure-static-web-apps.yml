@@ -61,6 +61,18 @@ jobs:
       ref: ${{ github.sha }}
     secrets: inherit
 
+  notify_subscribers:
+    needs: build_and_deploy
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    name: Notify subscribers
+    permissions:
+      contents: read
+    uses: ./.github/workflows/notify-subscribers.yml
+    with:
+      before: ${{ github.event.before }}
+      after: ${{ github.sha }}
+    secrets: inherit
+
   close_pull_request:
     if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
