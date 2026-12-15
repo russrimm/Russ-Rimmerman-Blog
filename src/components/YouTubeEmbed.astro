@@ -1,9 +1,10 @@
 ---
 // Click-to-load YouTube video for use in MDX. The page makes no request to
 // YouTube until the reader selects Play, the same approach Comments.astro uses
-// for giscus. The player is served from the privacy-enhanced
-// youtube-nocookie.com domain, which public/staticwebapp.config.json must list
-// in the Content-Security-Policy frame-src directive.
+// for giscus. The player is served from www.youtube.com (the standard embed
+// origin; the youtube-nocookie.com variant more often triggers a "confirm
+// you're not a bot" prompt for signed-out viewers). That origin must be listed
+// in the Content-Security-Policy frame-src of public/staticwebapp.config.json.
 // Usage:
 //   import YouTubeEmbed from "@/components/YouTubeEmbed.astro";
 //   <YouTubeEmbed id="VIDEO_ID" title="Exact title of the video" />
@@ -19,7 +20,7 @@ if (!/^[\w-]{11}$/.test(id)) {
   throw new Error(`YouTubeEmbed: "${id}" is not a valid YouTube video ID.`);
 }
 
-const embedSrc = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+const embedSrc = `https://www.youtube.com/embed/${id}?autoplay=1&rel=0&playsinline=1`;
 const watchUrl = `https://youtu.be/${id}`;
 ---
 
