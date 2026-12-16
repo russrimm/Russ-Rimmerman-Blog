@@ -11,13 +11,18 @@ featured: false
 
 import Term from "@/components/Term.astro";
 import Figure from "@/components/Figure.astro";
+import Screenshot from "@/components/Screenshot.astro";
+import appAgentsGallery from "@/assets/blog/testpilot-same-agent-four-platforms/app-agents-gallery.webp";
+import appCompareTab from "@/assets/blog/testpilot-same-agent-four-platforms/app-compare-tab.webp";
+import appChangeModel from "@/assets/blog/testpilot-same-agent-four-platforms/app-change-model.webp";
+import appToolCallProof from "@/assets/blog/testpilot-same-agent-four-platforms/app-tool-call-proof.webp";
+import appUsgsSourceCount from "@/assets/blog/testpilot-same-agent-four-platforms/app-usgs-source-count.webp";
+import appMonitoringLatency from "@/assets/blog/testpilot-same-agent-four-platforms/app-monitoring-latency.webp";
+import appMonitoringErrors from "@/assets/blog/testpilot-same-agent-four-platforms/app-monitoring-errors.webp";
 import figTestpilotAgentTopology from "@/assets/blog/testpilot-same-agent-four-platforms/figure-testpilot-agent-topology.webp";
 import figModelChangeVerification from "@/assets/blog/testpilot-same-agent-four-platforms/figure-model-change-verification.webp";
 import figComparisonEvidenceFlow from "@/assets/blog/testpilot-same-agent-four-platforms/figure-comparison-evidence-flow.webp";
-import Screenshot from "@/components/Screenshot.astro";
 import sdkAgents from "@/assets/blog/testpilot-same-agent-four-platforms/testpilot-sdk-agents.webp";
-import compareSameQuestion from "@/assets/blog/testpilot-same-agent-four-platforms/compare-same-question.webp";
-import monitoring from "@/assets/blog/testpilot-same-agent-four-platforms/monitoring-dashboard.webp";
 import platformDifferences from "@/assets/blog/testpilot-same-agent-four-platforms/platform-differences.webp";
 
 I wanted to test the same agent on four platforms without retyping prompts or
@@ -87,6 +92,12 @@ numbers:
 | Grid & Market Analyst | Real-time power prices and load in New York | New York Independent System Operator |
 | Renewable Output Forecaster | Indicative solar and wind output | Open-Meteo |
 
+<Screenshot
+  src={appAgentsGallery}
+  alt="TestPilot Agents tab with the Copilot SDK filter on, six specialist agents in the gallery, and Induced Seismicity Monitor selected, showing its two tools, its model, and three suggested questions."
+  caption="The Agents tab. Each card is one deployed agent. Filters narrow the gallery by industry and by platform. The header lists the selected agent's tools and the model it uses, and the suggested questions start a chat."
+/>
+
 The coordinator, Mission Control, hands one question to several specialists at
 once and merges their answers into one brief. It runs only on the Copilot SDK, so
 it isn't part of the comparison.
@@ -144,9 +155,9 @@ them. Ask one question or all three, and the same text goes to every platform at
 the same moment.
 
 <Screenshot
-  src={compareSameQuestion}
-  alt="The Compare tab with the Induced Seismicity Monitor selected, one Permian Basin question sent to four agents, side-by-side answers marked correct, wrong, declined to guess, and correct, and a scorecard of time, steps, and cost per turn."
-  caption="One question, four platforms, one scorecard. The standard harness agent in this early run answered 23 where USGS counted 157."
+  src={appCompareTab}
+  alt="TestPilot Compare tab for Induced Seismicity Monitor with three editable question fields, an Ask all button, and a table of how the four platforms differ."
+  caption="The Compare tab before anything is asked. The three fields hold the original question and two follow-ups. Below them, a table lists how the platforms differ: where each runs, how it reaches live data, which steps you can inspect, what usage it reports, and which model it uses."
 />
 
 Each answer comes back with its time, the tool steps the platform reports, and a
@@ -179,6 +190,12 @@ changes the live agent, reads the setting back, and reports success only if the
 stored value matches. Cloud changes affect everyone who uses that agent, which is
 why the review step comes first.
 
+<Screenshot
+  src={appChangeModel}
+  alt="TestPilot Agents tab with the Change model panel open for Induced Seismicity Monitor, showing the current model, a New model list, and a Review change button."
+  caption="The Change model panel for a Copilot SDK agent. It shows the current model and a New model list drawn from that platform's catalog. Nothing is saved until you choose Review change and confirm."
+/>
+
 Before comparing agents across platforms, select the identical model for every
 agent in the run and check those labels. TestPilot flags any agent whose model
 differs from the others on its platform, but that isn't a cross-platform check.
@@ -202,10 +219,36 @@ individual tests, not a comparison of accuracy, speed, or cost.
   tokens, and AI credits for every agent, plus a health check on each public
   data source.
 
+The first two screenshots below show the evidence for one question: the
+seismicity agent asked for the last 30 days of earthquakes of magnitude 2 or
+greater in the Permian Basin. The captures come from an earlier build, named
+Bropilot, so they show the layout and the method, not today's earthquake counts.
+
 <Screenshot
-  src={monitoring}
-  alt="Bropilot's Monitoring tab with an all-systems-healthy banner, tiles for turns, success rate, latency, tool calls, AI credits, and tokens, a turns-over-time chart, and a table of live data sources with status, latency, and uptime."
-  caption="The Monitoring tab from the first night: agent health, speed, and cost, plus a health check on every public data source."
+  src={appToolCallProof}
+  alt="Induced Seismicity Monitor chat showing the expanded get_recent_earthquakes tool call with its region, days, and minimum magnitude arguments, followed by an answer with a magnitude table totaling 158 events and a weekly trend table."
+  caption="The agent's tool call, expanded. You can read the arguments it sent (the Permian region, 30 days, magnitude 2 or higher) and the source it reports, then see the answer built from the result: 158 events in total, with a weekly trend."
+/>
+
+<Screenshot
+  src={appUsgsSourceCount}
+  alt="Capture of the USGS event count for the Permian box, magnitude 2 or higher, last 30 days, showing 158, with a caption bar naming the source and the capture time."
+  caption="The source check, captured at the same moment: the USGS event-count service returned 158 for the same area, magnitude, and window, matching the agent's total."
+/>
+
+The next two screenshots show the Monitoring tab. They come from the same earlier
+build and show real activity from that day.
+
+<Screenshot
+  src={appMonitoringLatency}
+  alt="TestPilot Monitoring tab showing health, turn count, success rate, latency percentiles, tool calls, AI credits, tokens, and a table of data sources with their status and latency."
+  caption="Speed and health. The tiles show turns, success rate, latency (median 9.7 seconds, 95th percentile 20.0 seconds, with the 99th percentile and time to first token), tool calls, AI credits, and tokens. The table beside the chart shows each public data source's status, probe latency, and the calls agents made to it."
+/>
+
+<Screenshot
+  src={appMonitoringErrors}
+  alt="TestPilot Monitoring tab recent-turns table with one failed turn showing its error message, next to successful turns with their duration, first-token time, tool count, and credits."
+  caption="Errors. The recent-turns table flags a failed turn and shows the error text the runtime returned, so you can tell a platform failure from a slow answer."
 />
 
 <Figure
