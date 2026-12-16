@@ -4,12 +4,14 @@ heroImage: ../../assets/blog/power-platform-goverview.webp
 heroAlt: "Editorial illustration representing Power Platform governance assessment."
 description: "One PowerShell script reads your Power Platform tenant, scores it against a governance framework, and writes a report that says what to fix first and why."
 pubDate: 2026-11-29
+updatedDate: 2026-12-14
 tags: ["Power Platform", "Copilot Studio", "Governance", "Security", "PowerShell"]
 draft: false
 featured: false
 ---
 
 import Screenshot from "@/components/Screenshot.astro";
+import YouTubeEmbed from "@/components/YouTubeEmbed.astro";
 import summary from "@/assets/blog/power-platform-goverview/summary.png";
 import startHere from "@/assets/blog/power-platform-goverview/start-here.png";
 import roadmap from "@/assets/blog/power-platform-goverview/roadmap.png";
@@ -23,6 +25,12 @@ Someone asks how well your Power Platform tenant is governed. You open the Power
 I built Power Platform GOVerview so that question has one answer you can hand to someone. It's a single PowerShell script that reads your tenant, scores what it finds, and writes a self-contained HTML report plus CSV and JSON exports. It only reads. It never creates, changes, or deletes anything.
 
 A note up front: this is a personal project, not an official Microsoft product, and Microsoft doesn't support it. I built it to help customers see the current state of their Power Platform governance, and the results are a starting point for a conversation, not a verdict.
+
+If you'd rather start with a video, here it is.
+
+<YouTubeEmbed id="7vpuN3iu158" title="Power Platform Copilot Studio GOVerview" />
+
+On the [project page](https://russrimm.github.io/PowerPlatformGOVerview), you can click through a sample report with made-up data.
 
 ## What it is
 
@@ -178,4 +186,4 @@ The output folder contains tenant data: user names, environment names, and agent
 
 Run it against a tenant you own and open **Appendix > Data collection health** first. It groups failed calls by cause with a suggested fix, which is the quickest way to find a missing role or consent. Fix those, run again, then work through **Start here** and the roadmap.
 
-The script, the framework, and the full reference for every check are in the [GitHub repository](https://github.com/russrimm/PowerPlatformGOVerview). If you want background on the endpoints it reads, my post on [the Power Platform API](/blog/power-platform-api-came-a-long-way/) walks through them. For the Managed Environments question that comes up in almost every review, start with [Managed Environments overview](https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-overview) on Microsoft Learn.
+The script, the framework, and the full reference for every check are in the [GitHub repository](https://github.com/russrimm/PowerPlatformGOVerview), and the [project page](https://russrimm.github.io/PowerPlatformGOVerview) has a walkthrough with an interactive sample report. If you want background on the endpoints it reads, my post on [the Power Platform API](/blog/power-platform-api-came-a-long-way/) walks through them. For the Managed Environments question that comes up in almost every review, start with [Managed Environments overview](https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-overview) on Microsoft Learn.

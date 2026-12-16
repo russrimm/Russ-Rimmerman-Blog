@@ -185,6 +185,14 @@ for (const directive of [
     fail(`Content Security Policy is missing ${directive}`);
   }
 }
+const frameSources = new Set(
+  (globalHeaders["Content-Security-Policy"] ?? "")
+    .split(";")
+    .map(directive => directive.trim())
+    .find(directive => directive.startsWith("frame-src "))
+    ?.split(/\s+/)
+    .slice(1)
+);
 const astroAssetRoute = staticWebAppConfig.routes?.find(
   route => route.route === "/_astro/*"
 );
@@ -519,6 +527,18 @@ for (const file of htmlFiles) {
       !/\baria-label="Code example"/i.test(match[1])
     ) {
       fail(`${route}: code block is missing keyboard accessibility metadata`);
+    }
+  }
+
+  // Embedded players are blocked in production unless their origin is listed in
+  // the CSP frame-src directive, so catch a missing origin at build time.
+  for (const match of markup.matchAll(
+    /<iframe\b[^>]*\bsrc="([^"]+)"|\bdata-embed-src="([^"]+)"/gi
+  )) {
+    const embedUrl = (match[1] ?? match[2]).replaceAll("&amp;", "&");
+    const embedOrigin = new URL(embedUrl, canonicalFor(route)).origin;
+    if (!frameSources.has(embedOrigin)) {
+      fail(`${route}: embed ${embedOrigin} is not allowed by CSP frame-src`);
     }
   }
 

@@ -217,7 +217,7 @@ Text-led and static. The headline is "Practical cloud engineering from 30 years 
 
 ### Home Page Order
 
-Hero → featured post → latest posts → full-width newsletter signup → "Explore topics" and "Browse by tag" side by side. The newsletter is the primary conversion, so it sits directly after the reading, never beside or below the browsing tools.
+Hero → standalone "Microsoft Agentic Roadmap" button → featured post → latest posts → full-width newsletter signup → "Explore topics" and "Browse by tag" side by side. The roadmap button uses a filled Azure blue treatment on its own centered row, full-width on mobile, and links to the interactive platform chart. It is not part of the header or mobile navigation. The newsletter is the primary conversion, so it sits directly after the reading, never beside or below the browsing tools.
 
 ## 6. Do's and Don'ts
 
