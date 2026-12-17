@@ -518,6 +518,12 @@ either end users or makers click **Allow** on the consent card at runtime.
 - ✓ Avoid exposing internal ServiceNow `sys_id` values in agent responses
 - ✓ Use least-privilege ServiceNow roles for the users who will interact with the agent
 
+## FAQ
+
+### Can I use SAML instead of OIDC?
+
+SAML-based SSO for the ServiceNow web interface and OIDC-based delegated authentication for the Power Platform ServiceNow connector serve different purposes. An organization can retain its existing SAML-based browser SSO while separately configuring OIDC for Copilot Studio to access ServiceNow under each user's identity. Existing browser SSO alone does not enable delegated connector authentication.
+
 ## References
 
 - [russrimm/servicenow-entra-skill](https://github.com/russrimm/servicenow-entra-skill):
