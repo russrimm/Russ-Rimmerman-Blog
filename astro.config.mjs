@@ -79,7 +79,28 @@ export default defineConfig({
     }),
   ],
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [
+      tailwindcss(),
+      {
+        name: "standalone-chart-dev-route",
+        configureServer(server) {
+          // Azure serves public directory indexes; Astro dev requires the filename.
+          server.middlewares.use((request, _response, next) => {
+            const pathname = request.url?.split("?")[0];
+            if (
+              (request.method === "GET" || request.method === "HEAD") &&
+              (pathname === "/copilot-agentic-platform" ||
+                pathname === "/copilot-agentic-platform/")
+            ) {
+              request.url =
+                "/copilot-agentic-platform/index.html" +
+                request.url.slice(pathname.length);
+            }
+            next();
+          });
+        },
+      },
+    ],
     build: {
       assetsInlineLimit: 0,
     },
