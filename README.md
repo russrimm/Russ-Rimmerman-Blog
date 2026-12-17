@@ -66,6 +66,11 @@ The standalone `/copilot-agentic-platform/` chart lives in
 `public/copilot-agentic-platform/index.html`. Its reviewed roadmap snapshot is
 `public/copilot-agentic-platform/roadmap.js`, sourced from the official
 [Microsoft 365 Roadmap feed](https://www.microsoft.com/releasecommunications/api/v2/m365/rss).
+During `npm run dev`, a development-only Vite middleware serves that index for
+both `/copilot-agentic-platform` and `/copilot-agentic-platform/`, matching Azure
+Static Web Apps directory-index serving. The canonical link remains
+`/copilot-agentic-platform/`; the production build and hosting configuration are
+unchanged.
 Each matched feature shows record IDs, cloud/platform scope, record-update and
 verification dates, separate Preview/GA target months, and the reported rollout
 status. These are reviewed static data, not a live feed.
