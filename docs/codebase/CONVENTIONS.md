@@ -1,6 +1,6 @@
 # Coding Conventions
 
-> Mapped on 2026-12-21 against commit `8ca74df` (`main`) and updated on 2026-12-22 for fixes that are in the working tree and not yet committed. Rules below are observed in the files cited (checked across 10+ files where a pattern is claimed) or stated in `.github/copilot-instructions.md`. Unknowns are marked `[TODO]`; intent-dependent items are marked `[ASK USER]`.
+> Mapped on 2026-12-21 against commit `8ca74df` (`main`) and updated on 2026-12-22 for the changes in pull request #275. Rules below are observed in the files cited (checked across 10+ files where a pattern is claimed) or stated in `.github/copilot-instructions.md`. Unknowns are marked `[TODO]`; intent-dependent items are marked `[ASK USER]`.
 
 ## Core Sections (Required)
 
@@ -29,6 +29,7 @@
   6. Required security headers and Content Security Policy ("CSP") directives must exist, third-party embed origins must be in `frame-src`, and `/_astro/*` must have immutable cache headers.
   7. The gzipped search index must stay at or under 200 KiB (`check-site.mjs:613`).
   8. Lockfile provenance: `scripts/check-lockfiles.mjs` fails if a lockfile contains an internal package-feed URL or an install root lacks a sibling `.npmrc` pinning the public registry.
+  9. The built `dist/` folder must stay at or under 200,000,000 bytes and 12,000 files. The Azure Static Web Apps ("SWA") Free plan allows 250 MB and 15,000 files per app, so the gate trips before a deploy does (`check-site.mjs:785-803`).
 - Run commands: `npm run format`; `npx prettier --check <paths from package.json:31>` (read-only; it passed on 2026-12-21 and again on 2026-12-22 after the fixes); `npm run build`; `npm run check:site`; `npm test`.
 
 ### 3) Import and Module Conventions
@@ -48,7 +49,7 @@
   - Generators degrade instead of crashing a batch: `requestChatJson` returns `null` on any failure so callers use their fallback (`requestChatJson`, `scripts/lib/azure-openai.mjs:73`).
   - Client scripts: `try`/`catch` with a visible status line in a `role="status"` `aria-live="polite"` region (`src/components/NewsletterSignup.astro`, `src/components/Comments.astro`).
 - Logging style: `console.*` in scripts; `context.error`/`context.warn` in the Function; workflow annotations (`::error::`, `::warning::`) and `$GITHUB_STEP_SUMMARY` in Actions. No structured-logging library and no required context fields `[TODO]`.
-- Sensitive-data handling: the Azure Static Web Apps ("SWA") deployment token is masked with `::add-mask::` (`.github/workflows/deploy-swa.yml:47`); the Kit key is read from the environment and never returned; broadcast HTML is escaped (`escapeHtml` in `scripts/notify-subscribers.mjs`); JSON-LD escapes `<` (`src/components/BaseHead.astro`); search results are built with DOM APIs, not `innerHTML`, and link targets are constrained to same-origin `/blog/` paths (`src/pages/search.astro`, `articleUrl`).
+- Sensitive-data handling: the SWA deployment token is masked with `::add-mask::` (`.github/workflows/deploy-swa.yml:47`); the Kit key is read from the environment and never returned; broadcast HTML is escaped (`escapeHtml` in `scripts/notify-subscribers.mjs`); JSON-LD escapes `<` (`src/components/BaseHead.astro`); search results are built with DOM APIs, not `innerHTML`, and link targets are constrained to same-origin `/blog/` paths (`src/pages/search.astro`, `articleUrl`).
 
 ### 5) Testing Conventions
 
@@ -91,8 +92,9 @@ This repository is public, so these rules are treated as hard gates.
 ### Repository, commit, and line-ending conventions
 
 - Commit and pull request titles are sentence-case imperative phrases, usually ending with the pull request number, for example "Add SAML vs OIDC FAQ to ServiceNow SSO post (#272)". Bot commits use `chore: auto-generate hero images for new posts [skip ci]`, `Publish posts scheduled for today`, and `Set <slug> to <state>` (`.github/workflows/generate-hero-images.yml`, `publish-scheduled.yml`, `publish-post.yml`). Bot-authored commits from these workflows appear throughout the history.
+- Workflow shell steps receive user-controlled inputs through `env` entries (for example `INPUT_SLUG`), never by interpolating `${{ ... }}` into the script, and values are quoted (`.github/workflows/generate-hero-images.yml:93-103`). The workflows were checked with `actionlint` and `shellcheck` from outside the repository (see `TESTING.md`).
 - The Git index stores LF (`git ls-files --eol` reports `i/lf`). This Windows checkout has `core.autocrlf=true`, so working files are CRLF (`w/crlf`). There is no `.gitattributes` or `.editorconfig`, and Prettier uses `endOfLine: "auto"`. The scripts that rewrite posts detect and preserve the file's line ending (`scripts/set-draft.mjs`, `scripts/lib/posts.mjs`).
 
 ### Known convention violations to clean up
 
-None are open. Four items found on 2026-12-21 were fixed in the working tree on 2026-12-22: a relative MDX body import, literal `\u2014` and `\u2192` escape sequences in the README, an empty `.env.example` section header for a tool the repository no longer uses, and a stale tag in the README frontmatter example. See `CONCERNS.md`, "Resolved since the original mapping".
+None are open. Four items found on 2026-12-21 were fixed in pull request #275: a relative MDX body import, literal `\u2014` and `\u2192` escape sequences in the README, an empty `.env.example` section header for a tool the repository no longer uses, and a stale tag in the README frontmatter example. See `CONCERNS.md`, "Resolved since the original mapping".

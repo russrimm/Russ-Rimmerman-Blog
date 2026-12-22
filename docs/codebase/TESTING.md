@@ -1,6 +1,6 @@
 # Testing Patterns
 
-> Mapped on 2026-12-21 against commit `8ca74df` (`main`) and updated on 2026-12-22 for fixes that are in the working tree and not yet committed. Results below come from a real baseline run on 2026-12-21 (`npm ci`, `npm ci --prefix api`, `npm test`) and a second full `npm test` run after the fixes on 2026-12-22, both on Windows with Node v26.15.1 and npm 11.21.3. CI uses Node 24 on Ubuntu and was not run. Unknowns are marked `[TODO]`; intent-dependent items are marked `[ASK USER]`.
+> Mapped on 2026-12-21 against commit `8ca74df` (`main`) and updated on 2026-12-22 for the changes in pull request #275. Results below come from a real baseline run on 2026-12-21 (`npm ci`, `npm ci --prefix api`, `npm test`) and later full `npm test` runs on 2026-12-22, all on Windows with Node v26.15.1 and npm 11.21.3, plus the pull request's `Validate site` job (Ubuntu, Node 24), which passed `npm test` in 1 minute 27 seconds. Unknowns are marked `[TODO]`; intent-dependent items are marked `[ASK USER]`.
 
 ## Core Sections (Required)
 
@@ -44,10 +44,10 @@ node --test --test-name-pattern="drafts by default" scripts/notify-subscribers.t
 | -------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Unit                 | Yes      | Newsletter handler; Kit notifier; publishing scripts (`set-draft.mjs`, the shared draft parser, `parseFrontmatter`); platform-verification libraries; chart data modules. | 87 tests across six `test:*` scripts and the API suite.                                                                                                                                                             |
 | Integration          | Partial  | `verifyPlatform` end to end with stubbed network and GitHub runner; dev-routing imports `astro.config.mjs`; chart tests read the real HTML.                               | No test calls a live service.                                                                                                                                                                                       |
-| Post-build site gate | Yes      | Every built HTML page, `rss.xml`, `search.json`, sitemap, generated CSS, and the Content Security Policy ("CSP") in `dist/`.                                              | Enforces accessibility, SEO, link integrity, security headers, and the search-size budget (see `CONVENTIONS.md`).                                                                                                   |
+| Post-build site gate | Yes      | Every built HTML page, `rss.xml`, `search.json`, sitemap, generated CSS, and the Content Security Policy ("CSP") in `dist/`.                                              | Enforces accessibility, SEO, link integrity, security headers, the search-size budget, and the `dist/` size and file-count budget (see `CONVENTIONS.md`).                                                           |
 | End-to-end / browser | No       | User flows (search, newsletter submit, comments, theme toggle, mobile menu).                                                                                              | No Playwright or similar in the repository. The 2026-07-31 audit records manual browser validation. Client scripts are covered only by `check-site.mjs` source-regex assertions on `Term.astro` and `Header.astro`. |
 | Visual regression    | No       | n/a                                                                                                                                                                       | None configured.                                                                                                                                                                                                    |
-| Performance          | No       | n/a                                                                                                                                                                       | The audit notes Lighthouse was not available; only the search-index size is budgeted.                                                                                                                               |
+| Performance          | No       | n/a                                                                                                                                                                       | The audit notes Lighthouse was not available; only the search-index size and the `dist/` size and file count are budgeted.                                                                                          |
 
 ### 4) Mocking and Isolation Strategy
 
@@ -77,15 +77,15 @@ node --test --test-name-pattern="drafts by default" scripts/notify-subscribers.t
 | `npm run check:site`              | Passed for 98 HTML pages (the 97 built pages plus the copied chart page)                           |
 | `prettier --check` (format paths) | All matched files use Prettier code style                                                          |
 
-Total test cases: 80 on 2026-12-21. After the fixes, a second full `npm test` run on 2026-12-22 (same machine, exit code 0, 58 seconds) passed 87 tests (dev-routing 2, copilot-releases 14, notify 7, content-scripts 6, API 19, roadmap 4, platform-verify 35), type-checked 81 files with 0 errors, 0 warnings, and the same 2 hints, built 97 pages in 14.5 seconds, and passed `check:site` for 98 HTML pages. The 2026-12-21 run took about three minutes after dependencies were installed on this machine; `npm ci` itself took about seven minutes for the root install.
+Total test cases: 80 on 2026-12-21. After the fixes, a second full `npm test` run on 2026-12-22 (same machine, exit code 0, 58 seconds) passed 87 tests (dev-routing 2, copilot-releases 14, notify 7, content-scripts 6, API 19, roadmap 4, platform-verify 35), type-checked 81 files with 0 errors, 0 warnings, and the same 2 hints, built 97 pages in 14.5 seconds, and passed `check:site` for 98 HTML pages. Later runs the same day, after the size budget and the post edits, passed the same suite and `check:site` (for example, "dist is 105.1 MB of 200 MB and 1516 of 12000 files"). The 2026-12-21 run took about three minutes after dependencies were installed on this machine; `npm ci` itself took about seven minutes for the root install.
 
 - Known gaps (no test imports or runs these):
   - `scripts/generate-hero.mjs`, `scripts/generate-figures.mjs`, `scripts/lib/azure-openai.mjs`, and every export of `scripts/lib/posts.mjs` except `parseFrontmatter`.
-  - `scripts/setup-azure-swa.sh` and the workflow YAML itself (no `actionlint` or `shellcheck` configuration). The inline shell of `generate-hero-images.yml` was executed once under `bash -e` outside the repository on 2026-12-22; no test in the repository covers it.
+  - `scripts/setup-azure-swa.sh` and the workflow YAML itself: no `actionlint` or `shellcheck` configuration is checked in. All eight workflows were linted once with `actionlint` (using `shellcheck`) from outside the repository on 2026-12-22 and passed, and the inline shell of `generate-hero-images.yml` was executed under `bash -e` against the original workflow's results; no test in the repository covers either.
   - The CLI entry points `scripts/verify-copilot-platform.mjs`, `scripts/publish-platform-report.mjs`, and `scripts/copilot-releases-report.mjs` (the libraries they call are tested; the entry-point assembly is not).
   - The rules inside `scripts/check-site.mjs` and `scripts/check-lockfiles.mjs`. They are gates, but a regression in a rule would not be caught.
 - Covered since 2026-12-22 (`scripts/content-scripts.test.mjs` and one notifier test): `scripts/set-draft.mjs` through its command line (list, single post, and `--publish-due`), the shared `draft` parser, `parseFrontmatter`, and the notifier's handling of a trailing comment on `draft:`. These tests fail against the original scripts (see `CONCERNS.md`).
-- Flaky or environment-sensitive areas: none observed in the single baseline run `[TODO]` (a CI run on Node 24 would confirm). The two largest time costs are `npm ci` and the Astro build.
+- Flaky or environment-sensitive areas: none observed in the baseline run or in the pull request's CI run on Ubuntu with Node 24 `[TODO]` (one run each is thin evidence). The two largest time costs are `npm ci` and the Astro build.
 
 ### 6) Evidence
 
@@ -95,20 +95,20 @@ Total test cases: 80 on 2026-12-21. After the fixes, a second full `npm test` ru
 - `scripts/check-site.mjs`, `scripts/check-lockfiles.mjs`, `scripts/lib/platform-gate.mjs`
 - `scripts/fixtures/copilot-lifecycle-sources.json`, `scripts/fixtures/copilot-preview-inventory.json`
 - `.github/workflows/azure-static-web-apps.yml` (the `validate` job runs `npm test`), `.github/workflows/publish-scheduled.yml`, `.github/workflows/publish-post.yml`
-- Terminal output: the 2026-12-21 baseline run, the 2026-12-22 run after the fixes, and `prettier --check`
+- Terminal output: the 2026-12-21 baseline run, the 2026-12-22 runs after the fixes, `prettier --check`, `actionlint` with `shellcheck`, and the `Validate site` job of the pull request's Actions run
 
 ## Extended Sections (Optional)
 
 ### What CI runs
 
-| Workflow                                                                        | Test and check steps                                                                                                                                          |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `azure-static-web-apps.yml` (`validate`, every push and pull request to `main`) | `npm ci`, `npm ci --prefix api`, `node --check api/src/functions/subscribe.js`, `npm test`                                                                    |
-| `publish-scheduled.yml` and `publish-post.yml`                                  | The same sequence before the commit lands, so a publish is gated by the full suite.                                                                           |
-| `verify-copilot-platform.yml` (weekly)                                          | `scripts/verify-copilot-platform.mjs`, which runs the data tests (`test:copilot-releases`, `test:roadmap`) inside the patch gate; it does not run `npm test`. |
-| `generate-hero-images.yml`, `generate-post-figures.yml`                         | No tests; generated files are committed with `[skip ci]`.                                                                                                     |
+| Workflow                                                                                             | Test and check steps                                                                                                                                          |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `azure-static-web-apps.yml` (`validate`, every push and pull request to `main`, and each manual run) | `npm ci`, `npm ci --prefix api`, `node --check api/src/functions/subscribe.js`, `npm test`                                                                    |
+| `publish-scheduled.yml` and `publish-post.yml`                                                       | The same sequence before the commit lands, so a publish is gated by the full suite.                                                                           |
+| `verify-copilot-platform.yml` (weekly)                                                               | `scripts/verify-copilot-platform.mjs`, which runs the data tests (`test:copilot-releases`, `test:roadmap`) inside the patch gate; it does not run `npm test`. |
+| `generate-hero-images.yml`, `generate-post-figures.yml`                                              | No tests; generated files are committed with `[skip ci]`.                                                                                                     |
 
-Pull requests from forks and Dependabot run `validate` but not the deploy job (`.github/workflows/azure-static-web-apps.yml:51-62`).
+Pull requests from forks and Dependabot run `validate` but not the deploy job (`.github/workflows/azure-static-web-apps.yml:52-63`).
 
 ### Test-writing recipes used here
 
