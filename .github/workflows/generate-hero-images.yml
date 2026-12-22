@@ -124,7 +124,7 @@ jobs:
             # can reach a command line; `set -f` also turns off glob expansion.
             set -f
             for slug in $slugs; do
-              if ! printf '%s' "$slug" | grep -qE '^[a-z0-9][a-z0-9-]*$'; then
+              if ! grep -qE '^[a-z0-9][a-z0-9-]*$' <<< "$slug"; then
                 echo "::error::Slugs may contain only lowercase letters, numbers, and hyphens."
                 exit 1
               fi
@@ -152,6 +152,7 @@ jobs:
             # shellcheck disable=SC2086
             npm run hero -- $slugs --force $extra_args
           else
+            # shellcheck disable=SC2086
             npm run hero -- --missing $extra_args
           fi
 
