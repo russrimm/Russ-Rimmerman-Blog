@@ -2,9 +2,9 @@
 title: "The Copilot Studio Auth Trap: Turning On SSO Changes Your Client"
 heroImage: ../../assets/blog/copilot-studio-sso-changes-your-client.webp
 heroAlt: "Cinematic enterprise hero image representing Copilot Studio as an intelligent business operations center."
-description: "Turning on authentication breaks the Copilot Studio SDK with EnvironmentSettingViolation. Here's why Direct Line and a server-side token exchange are the fix."
+description: "Turning on authentication broke my Copilot Studio SDK client with EnvironmentSettingViolation. Here's why Direct Line and a server-side token exchange are the fix."
 pubDate: 2026-07-15
-updatedDate: 2026-08-10
+updatedDate: 2026-12-22
 tags: ["Copilot Studio", "AI", "Agents", "Security"]
 featured: false
 draft: false
@@ -41,13 +41,16 @@ different costume:
   capability*, not a bad credential.
 </Explain>
 
+*Verified against Microsoft Learn on 2026-12-22. The Copilot Studio integration scenario comes from my own build in Portal 360°.*
+
 ## The SDK vs Direct Line decision is an auth decision
 
-Here's the part the quick-start doesn't emphasize: **the SDK doesn't do token
-exchange.** It's built for headless and "No authentication" scenarios, meaning
-server-to-server automation and custom native apps that own their own auth flow.
-The moment your agent has *any* auth mode other than "No authentication," the SDK
-is the wrong tool:
+Here's the part I didn't see coming: **the SDK doesn't do token exchange.** It
+supports
+[two authentication models](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/integrate-copilot-studio-web-native-apps#select-an-authentication-model):
+delegated access, where your own app signs the user in, and service-to-service
+access to an agent set to "No authentication." The moment I turned on
+authentication, the SDK client wasn't the right fit for my build:
 
 ```typescript
 // This works in a demo, and breaks the instant the agent has SSO enabled.
@@ -57,7 +60,8 @@ const client = new CopilotStudioClient(settings, accessToken)
 
 The fix isn't a different token. It's a different transport.
 [**Direct Line**](https://learn.microsoft.com/en-us/microsoft-copilot-studio/publication-connect-bot-to-custom-application)
-(the standard Bot Framework channel) supports the full token-exchange pattern
+(the standard Bot Framework channel) supports the full
+[token-exchange pattern](https://learn.microsoft.com/en-us/microsoft-copilot-studio/configure-sso)
 that SSO-enabled agents require.
 
 | Use **Direct Line** when… | Use the **SDK** when… |
@@ -95,7 +99,7 @@ My server route does the whole dance and the browser never sees a token:
 
 ```typescript
 // src/app/api/copilot-studio/chat/route.ts (shape, not secrets)
-const BOT_ID = process.env.COPILOT_STUDIO_BOT_ID          // e.g. cr7d6_serviceDesk
+const BOT_ID = process.env.COPILOT_STUDIO_BOT_ID          // e.g. contoso_serviceDesk
 const TENANT_ID = process.env.COPILOT_STUDIO_TENANT_ID    // <tenant-guid>
 const ENVIRONMENT_ID = process.env.COPILOT_STUDIO_ENVIRONMENT_ID // <environment-guid>
 // Direct Line secret is read server-side and NEVER shipped to the browser.
@@ -118,15 +122,21 @@ const ENVIRONMENT_ID = process.env.COPILOT_STUDIO_ENVIRONMENT_ID // <environment
 ## While you're in the Dataverse: usage is just transcripts
 
 One bonus lesson from the same feature. If you want per-agent usage metrics,
-you don't need a special analytics API. Copilot Studio writes it all to
-Dataverse. Two tables do the job:
+you don't need a special analytics API. Copilot Studio saves conversation
+transcripts to Dataverse by default. Two tables do the job:
 
-- **`bots`**: agent metadata. Watch `runtimeprovider`: `0` is a classic Power
-  Virtual Agents bot, `1` is a generative-AI agent. That one field tells you
-  which generation you're looking at.
-- **`conversationtranscripts`**: one row per conversation, each carrying the raw
-  Bot Framework activity JSON. Join on the bot's ID, bucket by `createdon`, and
-  you've got volume, trends, and a per-agent sparkline without any new endpoint.
+- **`bots`**: agent metadata. Its
+  [`runtimeprovider`](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/reference/entities/bot#runtimeprovider)
+  column has two values: `0` is Power Virtual Agents and `1` is Nuance Mix Shell.
+- **`conversationtranscripts`**: roughly one row per conversation (a long or
+  resumed conversation can span
+  [several rows](https://learn.microsoft.com/en-us/microsoft-copilot-studio/analytics-transcripts-powerapps#understand-conversation-transcripts)),
+  each carrying the raw Bot Framework activity JSON. Join on the bot's ID, bucket
+  by `createdon`, and you've got volume, trends, and a per-agent sparkline
+  without any new endpoint. By default, a bulk delete job removes transcripts
+  older than 30 days, so
+  [change the retention period](https://learn.microsoft.com/en-us/microsoft-copilot-studio/analytics-transcripts-powerapps#change-the-default-retention-period)
+  if you want longer trends.
 
 It's a good reminder that "how do I measure this?" often has a boring,
 already-in-Dataverse answer.
@@ -144,7 +154,3 @@ I wrote up the Intune half of this lesson separately in
 [The Intune Permission Trap](/blog/intune-graph-scope-is-only-half-the-permission/),
 and there's more agent-building material in the
 [Copilot Studio topic](/topics/copilot-studio/).
-
----
-
-*Last verified: July 2026, against the Copilot Studio integration in Portal 360°.*
