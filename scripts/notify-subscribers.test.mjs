@@ -63,6 +63,26 @@ test("findNewlyLivePosts returns only posts that just went live", () => {
   );
 });
 
+test("a draft flag with a trailing YAML comment still counts as a draft", () => {
+  const dir = "src/content/blog";
+  const posts = findNewlyLivePosts(
+    "before",
+    "after",
+    fakeGit({
+      before: {},
+      after: {
+        [`${dir}/held.mdx`]: post("true # hold until approved"),
+        [`${dir}/ready.mdx`]: post("false # set true to hide from the site"),
+        [`${dir}/odd.mdx`]: post("maybe"),
+      },
+    })
+  );
+  assert.deepEqual(
+    posts.map(entry => entry.slug),
+    ["ready"]
+  );
+});
+
 test("buildBroadcast drafts by default, schedules in send mode, and escapes HTML", () => {
   const now = new Date("2026-12-14T12:00:00.000Z");
   const input = {
