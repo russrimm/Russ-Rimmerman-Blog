@@ -47,18 +47,21 @@ npm run dev      # start the dev server at http://localhost:4321
 
 ## Scripts
 
-| Command              | Description                                                                                                                                                      |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`        | Start the local dev server on `http://localhost:4321` (host-exposed).                                                                                            |
-| `npm run start`      | Alias for `npm run dev` — same host-exposed dev server.                                                                                                          |
-| `npm run build`      | Type-check with `astro check` and build the production site to `dist/`.                                                                                          |
-| `npm run check:site` | Check generated metadata, structured data, headings, links, images, sitemap exclusions, and required files.                                                      |
-| `npm test`           | Build the production site and run all generated-site checks.                                                                                                     |
-| `npm run preview`    | Preview the production build locally.                                                                                                                            |
-| `npm run astro`      | Passthrough to the Astro CLI (`npm run astro -- <cmd>`).                                                                                                         |
-| `npm run hero`       | Generate topic-aware AI hero images for posts (see [Auto-generating blog hero images](#auto-generating-blog-hero-images)).                                       |
-| `npm run figures`    | Generate explanatory in-article figures for posts (see [Auto-generating in-article figures](#auto-generating-in-article-figures)).                               |
-| `npm run format`     | Format the maintained source and configuration paths listed in `package.json`; editorial content and skill files outside those paths are intentionally excluded. |
+| Command                   | Description                                                                                                                                                      |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`             | Start the local dev server on `http://localhost:4321` (host-exposed).                                                                                            |
+| `npm run start`           | Alias for `npm run dev` — same host-exposed dev server.                                                                                                          |
+| `npm run build`           | Type-check with `astro check` and build the production site to `dist/`.                                                                                          |
+| `npm run check:site`      | Check generated metadata, structured data, headings, links, images, sitemap exclusions, and required files.                                                      |
+| `npm run check:lockfiles` | Verify npm registry provenance for every lockfile (also part of `npm test`).                                                                                     |
+| `npm test`                | Full gate: lockfile check, all `node --test` suites (API included), build with type checking, and `check:site`.                                                  |
+| `npm run test:<suite>`    | Run one `node --test` suite: `dev-routing`, `copilot-releases`, `notify`, `content-scripts`, `roadmap`, or `platform-verify`.                                    |
+| `npm run preview`         | Preview the production build locally.                                                                                                                            |
+| `npm run astro`           | Passthrough to the Astro CLI (`npm run astro -- <cmd>`).                                                                                                         |
+| `npm run hero`            | Generate topic-aware AI hero images for posts (see [Auto-generating blog hero images](#auto-generating-blog-hero-images)).                                       |
+| `npm run figures`         | Generate explanatory in-article figures for posts (see [Auto-generating in-article figures](#auto-generating-in-article-figures)).                               |
+| `npm run verify:platform` | Run the weekly Copilot platform chart verification locally (see [Run it manually](#run-it-manually)).                                                            |
+| `npm run format`          | Format the maintained source and configuration paths listed in `package.json`; editorial content and skill files outside those paths are intentionally excluded. |
 
 ## Copilot platform chart roadmap evidence
 
@@ -99,7 +102,7 @@ tags:
   [
     "Azure",
     "AI",
-    "AI Foundry",
+    "Microsoft Foundry",
     "Agents",
     "MCP",
     "Copilot",
@@ -236,7 +239,7 @@ logos, or on-image text.
 > assignment you can revoke at any time. It also works in tenants where
 > key-based auth is disabled.
 
-This is deliberately a **local / CI generator, never a page-build step** \u2014 image
+This is deliberately a **local / CI generator, never a page-build step** — image
 generation costs money per call and is non-deterministic. Generate once, commit
 the static WebP, and every site build just serves the file.
 
@@ -277,7 +280,7 @@ The workflow at
 [`.github/workflows/generate-hero-images.yml`](.github/workflows/generate-hero-images.yml)
 runs whenever a post is pushed to `main` without a `heroImage` (or on demand via
 **Run workflow**). It logs in with the **same Entra ID / OIDC federated identity
-as the deploy workflow** \u2014 no secrets \u2014 generates the missing images, and commits
+as the deploy workflow** — no secrets — generates the missing images, and commits
 them back.
 
 To enable it:
@@ -292,8 +295,8 @@ To enable it:
    az role assignment create --assignee "$APP_ID" --role "Cognitive Services OpenAI User" --scope "$OPENAI_ID"
    ```
 
-2. Add the repo **Variables** (not secrets \u2014 an endpoint and a deployment name
-   are not sensitive) under **Settings \u2192 Secrets and variables \u2192 Actions \u2192
+2. Add the repo **Variables** (not secrets — an endpoint and a deployment name
+   are not sensitive) under **Settings → Secrets and variables → Actions →
    Variables**: `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_IMAGE_DEPLOYMENT`, and
    `AZURE_OPENAI_CHAT_DEPLOYMENT`. The identity secrets (`AZURE_CLIENT_ID`,
    `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`) are shared with the deploy
@@ -306,7 +309,7 @@ To enable it:
    static topic map) and required for figures.
 
 > The auto-commit is made with the built-in `GITHUB_TOKEN`, which by design does
-> **not** re-trigger other workflows \u2014 so the deploy workflow won't run on that
+> **not** re-trigger other workflows — so the deploy workflow won't run on that
 > commit. Re-run the deploy manually, or push any follow-up change, to publish
 > the new images.
 
