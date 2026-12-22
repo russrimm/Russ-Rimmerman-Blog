@@ -4,7 +4,7 @@ This repository is the source for [russrimmerman.com](https://www.russrimmerman.
 
 ## Reporting a vulnerability
 
-Please report suspected vulnerabilities privately instead of opening a public issue or pull request. Use the [contact page](https://www.russrimmerman.com/contact/) to reach the maintainer, and include:
+Please report suspected vulnerabilities privately instead of opening a public issue or pull request. Use [private vulnerability reporting](https://github.com/russrimm/Russ-Rimmerman-Blog/security/advisories/new) (the **Report a vulnerability** button on this repository's Security tab). If you can't use GitHub, use the [contact page](https://www.russrimmerman.com/contact/) to reach the maintainer. Include:
 
 - what you found and where (a page URL or a file path),
 - the steps to reproduce it,
