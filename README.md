@@ -47,21 +47,21 @@ npm run dev      # start the dev server at http://localhost:4321
 
 ## Scripts
 
-| Command                   | Description                                                                                                                                                      |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`             | Start the local dev server on `http://localhost:4321` (host-exposed).                                                                                            |
-| `npm run start`           | Alias for `npm run dev` — same host-exposed dev server.                                                                                                          |
-| `npm run build`           | Type-check with `astro check` and build the production site to `dist/`.                                                                                          |
-| `npm run check:site`      | Check generated metadata, structured data, headings, links, images, sitemap exclusions, and required files.                                                      |
-| `npm run check:lockfiles` | Verify npm registry provenance for every lockfile (also part of `npm test`).                                                                                     |
-| `npm test`                | Full gate: lockfile check, all `node --test` suites (API included), build with type checking, and `check:site`.                                                  |
-| `npm run test:<suite>`    | Run one `node --test` suite: `dev-routing`, `copilot-releases`, `notify`, `content-scripts`, `roadmap`, or `platform-verify`.                                    |
-| `npm run preview`         | Preview the production build locally.                                                                                                                            |
-| `npm run astro`           | Passthrough to the Astro CLI (`npm run astro -- <cmd>`).                                                                                                         |
-| `npm run hero`            | Generate topic-aware AI hero images for posts (see [Auto-generating blog hero images](#auto-generating-blog-hero-images)).                                       |
-| `npm run figures`         | Generate explanatory in-article figures for posts (see [Auto-generating in-article figures](#auto-generating-in-article-figures)).                               |
-| `npm run verify:platform` | Run the weekly Copilot platform chart verification locally (see [Run it manually](#run-it-manually)).                                                            |
-| `npm run format`          | Format the maintained source and configuration paths listed in `package.json`; editorial content and skill files outside those paths are intentionally excluded. |
+| Command                   | Description                                                                                                                                                                                       |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`             | Start the local dev server on `http://localhost:4321` (host-exposed).                                                                                                                             |
+| `npm run start`           | Alias for `npm run dev` — same host-exposed dev server.                                                                                                                                           |
+| `npm run build`           | Type-check with `astro check` and build the production site to `dist/`.                                                                                                                           |
+| `npm run check:site`      | Check generated metadata, structured data, headings, links, images, sitemap exclusions, required files, and that `dist/` stays under the Static Web Apps Free plan budget (200 MB, 12,000 files). |
+| `npm run check:lockfiles` | Verify npm registry provenance for every lockfile (also part of `npm test`).                                                                                                                      |
+| `npm test`                | Full gate: lockfile check, all `node --test` suites (API included), build with type checking, and `check:site`.                                                                                   |
+| `npm run test:<suite>`    | Run one `node --test` suite: `dev-routing`, `copilot-releases`, `notify`, `content-scripts`, `roadmap`, or `platform-verify`.                                                                     |
+| `npm run preview`         | Preview the production build locally.                                                                                                                                                             |
+| `npm run astro`           | Passthrough to the Astro CLI (`npm run astro -- <cmd>`).                                                                                                                                          |
+| `npm run hero`            | Generate topic-aware AI hero images for posts (see [Auto-generating blog hero images](#auto-generating-blog-hero-images)).                                                                        |
+| `npm run figures`         | Generate explanatory in-article figures for posts (see [Auto-generating in-article figures](#auto-generating-in-article-figures)).                                                                |
+| `npm run verify:platform` | Run the weekly Copilot platform chart verification locally (see [Run it manually](#run-it-manually)).                                                                                             |
+| `npm run format`          | Format the maintained source and configuration paths listed in `package.json`; editorial content and skill files outside those paths are intentionally excluded.                                  |
 
 ## Copilot platform chart roadmap evidence
 

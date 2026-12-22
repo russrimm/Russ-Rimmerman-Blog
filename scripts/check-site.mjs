@@ -1,4 +1,4 @@
-import { access, readdir, readFile } from "node:fs/promises";
+import { access, readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
 
@@ -782,10 +782,32 @@ for (const [pattern, behavior] of [
   }
 }
 
+// The Static Web Apps Free plan allows 250 MB and 15,000 files per app. Fail well
+// before the service does, so growth is a decision rather than a failed deploy.
+const distBudgetBytes = 200_000_000;
+const distBudgetFiles = 12_000;
+const distBytes = (await Promise.all(files.map(file => stat(file)))).reduce(
+  (total, entry) => total + entry.size,
+  0
+);
+const distMegabytes = (distBytes / 1_000_000).toFixed(1);
+if (distBytes > distBudgetBytes) {
+  fail(
+    `dist is ${distMegabytes} MB, over the ${distBudgetBytes / 1_000_000} MB budget (the Free plan allows 250 MB per app)`
+  );
+}
+if (files.length > distBudgetFiles) {
+  fail(
+    `dist has ${files.length} files, over the ${distBudgetFiles} file budget (the Free plan allows 15,000)`
+  );
+}
+
 if (failures.length > 0) {
   console.error(`Site checks failed (${failures.length}):`);
   for (const failure of failures) console.error(`- ${failure}`);
   process.exit(1);
 }
 
-console.log(`Site checks passed for ${htmlFiles.length} HTML pages.`);
+console.log(
+  `Site checks passed for ${htmlFiles.length} HTML pages. dist is ${distMegabytes} MB of ${distBudgetBytes / 1_000_000} MB and ${files.length} of ${distBudgetFiles} files.`
+);
