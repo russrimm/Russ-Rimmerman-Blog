@@ -4,7 +4,7 @@ heroImage: ../../assets/blog/foundry-agents-teams-private-endpoint.webp
 heroAlt: "Editorial illustration representing Microsoft Foundry."
 description: "Disabling public network access removes the Foundry portal's Teams publish button. Here's the REST path that replaces it and the inbound design you now own."
 pubDate: 2026-07-29
-updatedDate: 2026-08-10
+updatedDate: 2026-12-22
 tags: ["Microsoft Foundry", "Agents", "Azure", "Security", "M365 Copilot"]
 draft: false
 featured: false
@@ -12,13 +12,13 @@ featured: false
 
 import Explain from "@/components/Explain.astro";
 
-Publishing a Microsoft Foundry agent to Microsoft 365 Copilot and Teams is a
+Publishing a Microsoft Foundry agent to Microsoft Copilot and Teams is a
 button. You test the agent, pick an active version, fill in some metadata, choose
 a scope, and Foundry does the rest.
 
 Then you lock the project down, and the button stops working.
 
-There's a one-line note in the
+There's a short note in the
 [publish how-to](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/publish-copilot)
 that's easy to skim past: publishing from the Foundry portal isn't available for
 projects that disable public network access. You have to use the REST API. That
@@ -30,7 +30,14 @@ who gets to reach the endpoint.
 This is what that actually involves, in the order you'll hit it.
 
 *Verified against Microsoft Learn on 2026-08-10. This surface is moving; check
-the linked docs before you build against it.*
+the linked docs before you build against it. Since then, the
+[REST publishing steps](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/publish-copilot-virtual-network)
+for a project that disables public network access have changed. Foundry can
+register the agent without a separate Azure Bot Service resource, and setting
+`enable_m365_public_endpoint` opens a Foundry-managed public route for Activity
+Protocol traffic from Azure Bot Service and Microsoft 365 source ranges only. The
+walkthrough below uses a separate Azure Bot Service resource and an inbound path
+you operate.*
 
 ## Why the portal button disappears
 
@@ -48,11 +55,10 @@ opposite directions. You resolve that by hand: a controlled, authenticated publi
 entry point back into a network you deliberately made private.
 
 <Explain title="Doesn't Private Link solve this?">
-  Not here. The docs are explicit: Private Link isn't supported for Teams or
-  Azure Bot Service integrations. You can put a private endpoint in front of the
-  Foundry account, and you should, but the channel adapter still arrives from the
-  public internet and still needs a public entry point to hit. Plan for a
-  perimeter, not a private circuit.
+  Not here. Private Link isn't used for Microsoft 365 and Teams channel traffic.
+  You can put a private endpoint in front of the Foundry account, and you should,
+  but the channel adapter still arrives from the public internet and still needs
+  a public entry point to hit. Plan for a perimeter, not a private circuit.
 </Explain>
 
 ## The decision you can't take back
@@ -85,7 +91,7 @@ publish, Foundry:
 1. Validates the metadata you submitted, including display name, description, and
    version.
 2. Compiles a Teams app manifest as a `.zip` package.
-3. Submits that manifest to the Microsoft 365 Copilot and Teams agent catalogs on
+3. Submits that manifest to the Microsoft Copilot and Teams agent catalogs on
    your behalf.
 4. Enables the `activity` protocol on the agent endpoint, which is how the channel
    adapters exchange messages with it.
@@ -113,8 +119,8 @@ az provider register --namespace Microsoft.BotService
   Microsoft recently renamed the Foundry RBAC roles. Foundry User, Foundry Owner,
   Foundry Account Owner, and Foundry Project Manager were previously Azure AI
   User, Azure AI Owner, Azure AI Account Owner, and Azure AI Project Manager. The
-  role IDs and permissions are unchanged, but you'll see both names in the portal
-  and the docs while the rename rolls out.
+  role IDs and core permissions are unchanged, but you'll see both names in the
+  portal and the docs while the rename rolls out.
 </Explain>
 
 ## Steps 1 through 4: the REST equivalent of the button
@@ -174,10 +180,11 @@ characters, `fullDescription` at 4,000, and every URL you supply has to be
 base64-encoded.
 
 <Explain title="The step you can skip, and when not to">
-  The docs include a step between creating the bot and publishing: explicitly
-  enabling the activity protocol and the Bot Service authorization scheme on the
-  agent endpoint. It's optional, because the publish call in the next step does
-  both automatically and overwrites the scheme to match your `publishScope`.
+  There's a step between creating the bot and publishing: explicitly enabling
+  the activity protocol and the Bot Service authorization scheme on the agent
+  endpoint. It's optional, because the publish call in the next step adds both
+  automatically when the endpoint doesn't have them yet, and keeps an existing
+  scheme even if it doesn't match your `publishScope`.
   It's worth doing by hand in exactly one case: when you want to prove message
   delivery works through your new inbound path *before* you put an entry in the
   agent store. On an isolated deployment, that's a genuinely useful place to fail
@@ -189,9 +196,8 @@ completely unreachable, because nothing can deliver a message to it yet.
 
 ## Step 5: building an inbound path you control
 
-Here's the part the docs describe in principle rather than prescription, because
-it depends entirely on what your organization already runs. Two things have to be
-true:
+Here's the part that depends entirely on what your organization already runs. Two
+things have to be true:
 
 - **A publicly reachable entry point.** Something with a public IP you control
   that can route traffic inward. A firewall, a load balancer, a CDN, an
@@ -200,11 +206,11 @@ true:
   certificate for the hostname the channel adapter connects to, then forward the
   request to your agent's private endpoint.
 
-These can be one component or two. Azure Application Gateway does both, and it
-can present a certificate against a public IP without you supplying one. The
-other common shape is a firewall as the public entry point, with a DNAT rule
-forwarding 443 to a reverse proxy behind it that terminates TLS. Order doesn't
-matter as long as both requirements are met end to end.
+These can be one component or two. Azure Application Gateway does both, with a
+certificate you add to the listener. The other common shape is a firewall as the
+public entry point, with a DNAT rule forwarding 443 to a reverse proxy behind it
+that terminates TLS. Order doesn't matter as long as both requirements are met
+end to end.
 
 If the adapter can't reach the agent, the failure is almost always in this chain.
 Confirm the `A` record points at the firewall, the DNAT rule forwards 443 to the
@@ -226,16 +232,15 @@ If your security model requires traffic to be authenticated *before* it crosses 
 boundary, you can validate the JWT yourself at the TLS-terminating component.
 Use issuer `https://api.botframework.com` and an audience matching your bot's
 Microsoft App ID. Getting either wrong produces requests that reach the agent and
-are rejected, which is a confusing failure mode until you know to look there.
+are rejected, so those are the first two values to check.
 
-There's one detail here that deserves more attention than its placement in the
-docs suggests. **A published agent's Teams app can be installed in any tenant.**
-Requests originating outside your organization can reach your endpoint before
-Foundry applies RBAC. Your perimeter is genuinely internet-facing, and the fact
-that you built it for one specific caller doesn't mean only that caller will find
-it.
+There's one detail here worth calling out. **A published agent's Teams app can be
+installed in any tenant.** Requests originating outside your organization can
+reach your endpoint before Foundry applies RBAC. Your perimeter is genuinely
+internet-facing, and the fact that you built it for one specific caller doesn't
+mean only that caller will find it.
 
-If you don't have infrastructure that can validate a JWT, there's a documented
+If you don't have infrastructure that can validate a JWT, there's a
 lighter-weight fallback: restrict source IPs to the Teams required ranges, and
 reject any request whose `x-tenant-id` header isn't your own tenant. Be honest
 about what that buys you. Any caller who reaches your endpoint can set a header,
@@ -284,15 +289,16 @@ usage-based charges.
 These aren't networking-specific, but they shape what you can commit to, and it's
 better to know before the demo:
 
-- **Private Link isn't supported** for Teams or Azure Bot Service integrations.
-- **No streaming responses and no citations** for published agents. If you're
-  selling grounded answers with visible sources, check this against current docs
-  before you design around it.
+- **Private Link isn't used** for Microsoft 365 and Teams channel traffic.
+- **No citations** for published agents, and **no streaming** for agents that use
+  Activity-to-Responses translation. [Native Activity agents](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/native-activity-adapter)
+  can stream. If you're selling grounded answers with visible sources, check this
+  against current docs before you design around it.
 - **File uploads and image generation don't work** in Microsoft 365. They do work
   in Teams.
 
 One more for the runbook: if a conversation gets stuck after a tool error, later
-messages keep failing. Microsoft 365 Copilot lets you start a new chat. Teams
+messages keep failing. Microsoft Copilot lets you start a new chat. Teams
 doesn't yet expose a way to reset the session, so you send the agent
 `/foundry_new_preview`.
 
@@ -301,47 +307,54 @@ doesn't yet expose a way to reset the session, so you send the agent
 Since you can't practically resize it later, get this right the first time.
 
 The delegated subnet must be delegated to `Microsoft.App/environments` and use
-RFC 1918 space only: `10.0.0.0/8`, `172.16.0.0/12`, or `192.168.0.0/16`. Class A
-(`10.x`) ranges are only supported in specific regions, so check the supported
-regions list before you plan around one, and use Class B or C elsewhere. CGNAT
-and public ranges cause routing failures.
+RFC 1918 space only: `10.0.0.0/8`, `172.16.0.0/12` (minus the reserved
+`172.30.0.0/16` and `172.31.0.0/16`), or `192.168.0.0/16`. Class A (`10.x`)
+ranges are supported in
+[every region where Agent Service is available](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/limits-quotas-regions#supported-regions).
+If the service rejects a `10.x` subnet with an address-space error, use
+`172.16.0.0/12` or `192.168.0.0/16` instead. CGNAT and public ranges cause
+routing failures.
 
-`/27` is the documented minimum, and the docs are blunt that it's risky. `/24` is
-the recommendation for production, and the reason is upgrade behavior rather than
-steady-state load: platform upgrades run old and new revisions in parallel, so IP
-consumption spikes during rollouts you don't control the timing of. Target 80%
-maximum utilization to absorb that.
+`/27` is the documented minimum. `/24` or larger is the recommendation for
+production, because the subnet has to cover agents across every project, platform
+upgrades, and scaling events, not just steady-state load. Upgrades run old and new
+infrastructure in parallel, so IP consumption spikes during rollouts you don't
+control the timing of. Leave operational headroom rather than planning to run at
+the theoretical maximum.
 
-Concurrent sessions are the constraint people miss. By default, usable subnet IPs
-and concurrent sessions map 1:1, subject to a regional limit. A `/27` gives you
-roughly 27 usable IPs and about 17 concurrent sessions; a `/26` gives you roughly
-59 usable IPs and about 50, which is the documented maximum under the default
-mapping. If you need more from the same subnet, open an Azure support request with
-your subscription, region, and expected concurrency; support can raise the ratio
-to 1:10.
+Concurrent sessions are the constraint people miss, and they apply to hosted
+agents. [Planned capacity by subnet size](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/agents-networking-deep-dive#subnet-size-and-concurrent-sessions)
+is roughly 7,500 hosted sessions for a `/27`, 15,000 for a `/26`, and 60,000 for a
+`/24`, shared across every project that uses the subnet. Those are planning
+estimates, not guarantees, and your regional session quota limits actual
+concurrency separately:
+[1,000 concurrent hosted sessions per subscription and region](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/limits-quotas-regions#default-service-limits)
+in most regions, more in a few, and a larger subnet doesn't raise it. If you need
+more, open an Azure support request with your subscription, region, and expected
+concurrency; increases depend on regional capacity.
 
 Hosted agents and prompt agents consume that space very differently, and this is
 the part worth internalizing before you pick a size:
 
-- **Hosted agents** run in a Micro VM attached to your subnet with a dedicated
-  NIC and their own outbound IP. Their revisions consume IPs too, so a rollout
-  temporarily runs old and new side by side. Budget per agent, per concurrent
-  session, and for the upgrade overlap.
-- **Prompt agents** route everything through a single-tenant data proxy, and
-  their revisions don't consume IPs at all. IPs are allocated at the project
-  level, so every prompt agent in a project shares that project's proxy. The
-  proxy starts at one replica and scales out with traffic, at roughly one IP per
-  ten pods, so the cost is driven by how much traffic a project takes, not by
-  how many prompt agents you've defined.
+- **Hosted agents** run in a Micro VM attached to your subnet, and each session
+  runs in its own VM-isolated sandbox. Sessions share subnet IP addresses, so
+  budget by concurrent sessions, project-level networking overhead, and the
+  upgrade overlap.
+- **Prompt agents** route all outbound traffic through a single-tenant data
+  proxy, and their versions don't consume IPs. IPs are allocated at the project
+  level, so every prompt agent in a project shares that project's proxy.
+  Project-level networking components still draw addresses from the subnet, and
+  that draw grows with project count and traffic, not with how many prompt agents
+  you've defined.
 
 That asymmetry is why "how many agents do you have" is the wrong sizing question.
-If you're mostly running prompt agents at modest traffic, `/27` is genuinely
-workable. If you're running hosted agents at any scale, it isn't.
+Size by concurrent hosted sessions, project count, and upgrade headroom, and treat
+`/27` as a floor, not a production plan.
 
 ## What I'd tell an architect starting this
 
 The publishing flow isn't the hard part. It's four API calls, and there's a
-[notebook](https://github.com/mattfeltonma/azure-terraform-lab-base-azfw/blob/main/workloads/microsoft-foundry/sample-code/publish-agent-teams/publish-agent.ipynb)
+[notebook](https://github.com/mattfeltonma/azure-microsoft-foundry-hosted-agent-samples/blob/main/publish-agent.ipynb)
 that walks steps 1 through 4 if you'd rather read code than prose.
 
 The hard part is that publishing an isolated agent to Teams means accepting an
@@ -352,7 +365,7 @@ the networking model, because the networking model is set at account creation an
 doesn't change.
 
 If you're building this out, the two docs to read in full are
-[Publish agents by using the REST API and VNet guidance](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/publish-copilot-virtual-network)
+[Publish agents to Microsoft 365 and Teams by using the REST API](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/publish-copilot-virtual-network)
 and the
 [networking deep dive](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/agents-networking-deep-dive).
 Between them they cover the IP allocation math and the failure modes I've only
