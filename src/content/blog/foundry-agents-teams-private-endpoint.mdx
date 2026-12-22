@@ -21,8 +21,9 @@ Then you lock the project down, and the button stops working.
 There's a short note in the
 [publish how-to](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/publish-copilot)
 that's easy to skim past: publishing from the Foundry portal isn't available for
-projects that disable public network access. You have to use the REST API. That
-sentence is doing a lot of work, and what it's really telling you is that in an
+projects that disable public network access. You have to use the Representational
+State Transfer ("REST") API. That sentence is doing a lot of work, and what it's
+really telling you is that in an
 isolated deployment, the inbound network path becomes your problem. Not
 Microsoft's. Yours, with your firewall, your certificate, and your rules about
 who gets to reach the endpoint.
@@ -46,9 +47,9 @@ Channel Adapter POSTs that message to your agent's messaging endpoint. The
 adapter runs on Microsoft's side of the fence, outside your network.
 
 Disable public network access and your Foundry endpoint resolves to a private IP
-inside your VNet. The adapter has nowhere to deliver to. The portal hides the
-button because a one-click flow can't invent a network path into your
-infrastructure.
+inside your Azure virtual network ("VNet"). The adapter has nowhere to deliver
+to. The portal hides the button because a one-click flow can't invent a network
+path into your infrastructure.
 
 So the isolation you asked for and the delivery path Teams needs point in
 opposite directions. You resolve that by hand: a controlled, authenticated public
@@ -116,11 +117,11 @@ az provider register --namespace Microsoft.BotService
 ```
 
 <Explain title="Why the role names might not match what you see">
-  Microsoft recently renamed the Foundry RBAC roles. Foundry User, Foundry Owner,
-  Foundry Account Owner, and Foundry Project Manager were previously Azure AI
-  User, Azure AI Owner, Azure AI Account Owner, and Azure AI Project Manager. The
-  role IDs and core permissions are unchanged, but you'll see both names in the
-  portal and the docs while the rename rolls out.
+  Microsoft recently renamed the Foundry role-based access control ("RBAC")
+  roles. Foundry User, Foundry Owner, Foundry Account Owner, and Foundry Project
+  Manager were previously Azure AI User, Azure AI Owner, Azure AI Account Owner,
+  and Azure AI Project Manager. The role IDs and core permissions are unchanged,
+  but you'll see both names in the portal and the docs while the rename rolls out.
 </Explain>
 
 ## Steps 1 through 4: the REST equivalent of the button
@@ -167,12 +168,13 @@ resource botServiceMsTeamsChannel 'Microsoft.BotService/botServices/channels@202
 
 `msaAppId` is the agent principal ID from the previous step, and `endpoint` is the
 agent's activity protocol endpoint. Deploy it into the resource group that holds
-your Foundry resource, then capture the ARM resource ID with `az bot show`, which
-you'll need to publish.
+your Foundry resource, then capture the Azure Resource Manager ("ARM") resource
+ID with `az bot show`, which you'll need to publish.
 
 **Publish.** POST to `microsoft365/publish` on the agent, passing the bot's ARM
 ID and your store metadata. The API resolves the agent and its identity from the
-agent name in the URL, so you don't pass an agent GUID or bot ID in the body.
+agent name in the URL, so you don't pass an agent globally unique identifier
+("GUID") or bot ID in the body.
 Four validation rules cause most of the rejections: `appVersion` can only contain
 digits and periods and can't start with `0`, `developerName` is capped at 32
 characters, `fullDescription` at 4,000, and every URL you supply has to be
@@ -200,17 +202,18 @@ Here's the part that depends entirely on what your organization already runs. Tw
 things have to be true:
 
 - **A publicly reachable entry point.** Something with a public IP you control
-  that can route traffic inward. A firewall, a load balancer, a CDN, an
-  application gateway. Whatever your network team already operates.
-- **TLS termination.** Something has to terminate TLS and present a valid
-  certificate for the hostname the channel adapter connects to, then forward the
-  request to your agent's private endpoint.
+  that can route traffic inward. A firewall, a load balancer, a content delivery
+  network ("CDN"), an application gateway. Whatever your network team already
+  operates.
+- **Transport Layer Security ("TLS") termination.** Something has to terminate
+  TLS and present a valid certificate for the hostname the channel adapter
+  connects to, then forward the request to your agent's private endpoint.
 
 These can be one component or two. Azure Application Gateway does both, with a
 certificate you add to the listener. The other common shape is a firewall as the
-public entry point, with a DNAT rule forwarding 443 to a reverse proxy behind it
-that terminates TLS. Order doesn't matter as long as both requirements are met
-end to end.
+public entry point, with a destination network address translation ("DNAT") rule
+forwarding 443 to a reverse proxy behind it that terminates TLS. Order doesn't
+matter as long as both requirements are met end to end.
 
 If the adapter can't reach the agent, the failure is almost always in this chain.
 Confirm the `A` record points at the firewall, the DNAT rule forwards 443 to the
@@ -224,9 +227,9 @@ application-layer control has to think about it.
 
 ## Authenticating what comes through the door
 
-Every request from the channel adapter carries a signed JWT in the
-`Authorization` header. Foundry validates that token and authorizes the end user,
-so in most deployments you don't need to do anything else.
+Every request from the channel adapter carries a signed JSON Web Token ("JWT")
+in the `Authorization` header. Foundry validates that token and authorizes the
+end user, so in most deployments you don't need to do anything else.
 
 If your security model requires traffic to be authenticated *before* it crosses a
 boundary, you can validate the JWT yourself at the TLS-terminating component.
@@ -256,9 +259,10 @@ replies. That's an egress problem. Allow outbound access to
 `login.botframework.com`.
 
 If you're running Azure Firewall in front of the agent subnet, you'll also want
-the FQDNs listed under Managed Identity in the Azure Firewall integration guidance,
-or the `AzureActiveDirectory` service tag. Source-code agent deployments need
-their own deployment endpoints allowed on top of that.
+the fully qualified domain names ("FQDNs") listed under Managed Identity in the
+Azure Firewall integration guidance, or the `AzureActiveDirectory` service tag.
+Source-code agent deployments need their own deployment endpoints allowed on top
+of that.
 
 ## Scope controls two different things
 
@@ -312,8 +316,8 @@ RFC 1918 space only: `10.0.0.0/8`, `172.16.0.0/12` (minus the reserved
 ranges are supported in
 [every region where Agent Service is available](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/limits-quotas-regions#supported-regions).
 If the service rejects a `10.x` subnet with an address-space error, use
-`172.16.0.0/12` or `192.168.0.0/16` instead. CGNAT and public ranges cause
-routing failures.
+`172.16.0.0/12` or `192.168.0.0/16` instead. Carrier-grade network address
+translation ("CGNAT") and public ranges cause routing failures.
 
 `/27` is the documented minimum. `/24` or larger is the recommendation for
 production, because the subnet has to cover agents across every project, platform
@@ -336,8 +340,9 @@ concurrency; increases depend on regional capacity.
 Hosted agents and prompt agents consume that space very differently, and this is
 the part worth internalizing before you pick a size:
 
-- **Hosted agents** run in a Micro VM attached to your subnet, and each session
-  runs in its own VM-isolated sandbox. Sessions share subnet IP addresses, so
+- **Hosted agents** run in a micro virtual machine ("VM") attached to your
+  subnet, and each session runs in its own VM-isolated sandbox. Sessions share
+  subnet IP addresses, so
   budget by concurrent sessions, project-level networking overhead, and the
   upgrade overlap.
 - **Prompt agents** route all outbound traffic through a single-tenant data
