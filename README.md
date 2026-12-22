@@ -310,8 +310,8 @@ To enable it:
 
 > The auto-commit is made with the built-in `GITHUB_TOKEN`, which by design does
 > **not** re-trigger other workflows — so the deploy workflow won't run on that
-> commit. Re-run the deploy manually, or push any follow-up change, to publish
-> the new images.
+> commit. To publish the new images, run **Azure Static Web Apps CI/CD** from the
+> Actions tab (**Run workflow** on `main`), or push any follow-up change.
 
 ## Auto-generating in-article figures
 
