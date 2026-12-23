@@ -51,17 +51,23 @@ npm run dev      # start the dev server at http://localhost:4321
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `npm run dev`             | Start the local dev server on `http://localhost:4321` (host-exposed).                                                                                                                             |
 | `npm run start`           | Alias for `npm run dev` — same host-exposed dev server.                                                                                                                                           |
-| `npm run build`           | Type-check with `astro check` and build the production site to `dist/`.                                                                                                                           |
+| `npm run build`           | Type-check with `astro check`, build the production site to `dist/`, then hash its inline scripts and styles into the Content Security Policy.                                                    |
 | `npm run check:site`      | Check generated metadata, structured data, headings, links, images, sitemap exclusions, required files, and that `dist/` stays under the Static Web Apps Free plan budget (200 MB, 12,000 files). |
 | `npm run check:lockfiles` | Verify npm registry provenance for every lockfile (also part of `npm test`).                                                                                                                      |
 | `npm test`                | Full gate: lockfile check, all `node --test` suites (API included), build with type checking, and `check:site`.                                                                                   |
-| `npm run test:<suite>`    | Run one `node --test` suite: `dev-routing`, `copilot-releases`, `notify`, `content-scripts`, `roadmap`, or `platform-verify`.                                                                     |
+| `npm run test:<suite>`    | Run one `node --test` suite: `dev-routing`, `copilot-releases`, `notify`, `content-scripts`, `csp`, `roadmap`, or `platform-verify`.                                                              |
 | `npm run preview`         | Preview the production build locally.                                                                                                                                                             |
 | `npm run astro`           | Passthrough to the Astro CLI (`npm run astro -- <cmd>`).                                                                                                                                          |
 | `npm run hero`            | Generate topic-aware AI hero images for posts (see [Auto-generating blog hero images](#auto-generating-blog-hero-images)).                                                                        |
 | `npm run figures`         | Generate explanatory in-article figures for posts (see [Auto-generating in-article figures](#auto-generating-in-article-figures)).                                                                |
 | `npm run verify:platform` | Run the weekly Copilot platform chart verification locally (see [Run it manually](#run-it-manually)).                                                                                             |
 | `npm run format`          | Format the maintained source and configuration paths listed in `package.json`; editorial content and skill files outside those paths are intentionally excluded.                                  |
+
+### Content Security Policy and inline code
+
+`public/staticwebapp.config.json` keeps `'unsafe-inline'` in `script-src` and `style-src` as its source default. `npm run build` ends with `scripts/apply-csp-hashes.mjs`, which replaces it in `dist/staticwebapp.config.json` with SHA-256 hashes of every inline `<script>` and `<style>` in the built pages, including the standalone chart page. Only inline code the build emitted can run, and an injected inline script or style is blocked.
+
+You don't configure anything when you add an inline script: the next build hashes it. `npm run check:site` fails if `'unsafe-inline'` is left in either directive or if any inline block on any page isn't covered. Run `npm run build` (not just `astro build`) before you deploy `dist/` by hand.
 
 ## Copilot platform chart roadmap evidence
 
