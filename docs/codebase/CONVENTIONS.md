@@ -18,19 +18,19 @@
 ### 2) Formatting and Linting
 
 - Formatter: Prettier 3 with `.prettierrc` (80 columns, 2-space indent, double quotes, semicolons, `trailingComma: "es5"`, `arrowParens: "avoid"`, `endOfLine: "auto"`), plus `prettier-plugin-astro` (an `.astro` parser override) and `prettier-plugin-tailwindcss` (sorts utility classes).
-- Scope: `npm run format` covers `src api scripts .github/workflows .github/dependabot.yml astro.config.mjs package.json tsconfig.json public/site.webmanifest public/staticwebapp.config.json` (`package.json:31`). `.prettierignore` excludes `.astro`, `.vscode`, `dist`, `node_modules`, `package-lock.json`, and `src/content`, so post frontmatter and MDX bodies are not auto-formatted. The chart under `public/copilot-agentic-platform/` is not in the format list; the README gives a manual Prettier command for its data files.
+- Scope: `npm run format` covers `src api scripts .github/workflows .github/dependabot.yml astro.config.mjs package.json tsconfig.json public/site.webmanifest public/staticwebapp.config.json` (`package.json:32`). `.prettierignore` excludes `.astro`, `.vscode`, `dist`, `node_modules`, `package-lock.json`, and `src/content`, so post frontmatter and MDX bodies are not auto-formatted. The chart under `public/copilot-agentic-platform/` is not in the format list; the README gives a manual Prettier command for its data files.
 - Linter: none. There is no ESLint config or dependency. Type diagnostics come from `astro check` (strict preset plus `strictNullChecks`; baseline run: 0 errors, 0 warnings, 2 hints, both in `scripts/copilot-platform-verify.test.mjs`). Structural rules are enforced after the build by `scripts/check-site.mjs`.
 - Most relevant enforced rules (all in `scripts/check-site.mjs` unless noted):
   1. Exactly one `<h1>` per page, no skipped heading levels, and one banner, main, and footer landmark.
   2. Internal links use canonical trailing-slash paths and every target and `#anchor` must exist, in built pages and in MDX source links.
   3. Every `<img>` has `alt` and intrinsic `width`/`height`; `heroAlt` is required whenever `heroImage` is set (`src/content.config.ts:20-28`).
-  4. Date formatting is pinned to UTC, and the set of files allowed to format dates is fixed (`check-site.mjs:676-679`).
+  4. Date formatting is pinned to UTC, and the set of files allowed to format dates is fixed (`check-site.mjs:715-718`).
   5. Generated CSS must contain a visible `:focus-visible` style, the reduced-motion override, and print safeguards; source may not use `placeholder:text-ink-400` (contrast).
-  6. Required security headers and Content Security Policy ("CSP") directives must exist, third-party embed origins must be in `frame-src`, and `/_astro/*` must have immutable cache headers.
-  7. The gzipped search index must stay at or under 200 KiB (`check-site.mjs:613`).
+  6. Required security headers and Content Security Policy ("CSP") directives must exist, `script-src` and `style-src` must not allow `'unsafe-inline'` and must carry a hash for every inline script and style on every page (the hashes are written at the end of `npm run build` by `scripts/apply-csp-hashes.mjs`), third-party embed origins must be in `frame-src`, and `/_astro/*` must have immutable cache headers.
+  7. The gzipped search index must stay at or under 200 KiB (`check-site.mjs:652`).
   8. Lockfile provenance: `scripts/check-lockfiles.mjs` fails if a lockfile contains an internal package-feed URL or an install root lacks a sibling `.npmrc` pinning the public registry.
-  9. The built `dist/` folder must stay at or under 200,000,000 bytes and 12,000 files. The Azure Static Web Apps ("SWA") Free plan allows 250 MB and 15,000 files per app, so the gate trips before a deploy does (`check-site.mjs:785-803`).
-- Run commands: `npm run format`; `npx prettier --check <paths from package.json:31>` (read-only; it passed on 2026-12-21 and again on 2026-12-22 after the fixes); `npm run build`; `npm run check:site`; `npm test`.
+  9. The built `dist/` folder must stay at or under 200,000,000 bytes and 12,000 files. The Azure Static Web Apps ("SWA") Free plan allows 250 MB and 15,000 files per app, so the gate trips before a deploy does (`check-site.mjs:824-842`).
+- Run commands: `npm run format`; `npx prettier --check <paths from package.json:32>` (read-only; it passed on 2026-12-21 and again on 2026-12-22 after the fixes); `npm run build`; `npm run check:site`; `npm test`.
 
 ### 3) Import and Module Conventions
 
