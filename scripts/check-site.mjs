@@ -1,6 +1,7 @@
 import { access, readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
+import { collectInlineBlocks, hashSource } from "./lib/csp-hashes.mjs";
 
 const root = process.cwd();
 const dist = path.join(root, "dist");
@@ -193,6 +194,31 @@ const frameSources = new Set(
     ?.split(/\s+/)
     .slice(1)
 );
+// scripts/apply-csp-hashes.mjs swaps 'unsafe-inline' for hashes after the
+// build, so both directives must be hash-only here and every inline block in
+// dist/ must be covered (checked per page below).
+function cspSources(directiveName) {
+  return new Set(
+    (globalHeaders["Content-Security-Policy"] ?? "")
+      .split(";")
+      .map(directive => directive.trim())
+      .find(directive => directive.startsWith(`${directiveName} `))
+      ?.split(/\s+/)
+      .slice(1)
+  );
+}
+const scriptSources = cspSources("script-src");
+const styleSources = cspSources("style-src");
+for (const [directiveName, sources] of [
+  ["script-src", scriptSources],
+  ["style-src", styleSources],
+]) {
+  if (sources.has("'unsafe-inline'")) {
+    fail(
+      `Content Security Policy ${directiveName} still allows 'unsafe-inline'; run scripts/apply-csp-hashes.mjs after the build`
+    );
+  }
+}
 const astroAssetRoute = staticWebAppConfig.routes?.find(
   route => route.route === "/_astro/*"
 );
@@ -257,6 +283,19 @@ for (const file of htmlFiles) {
   const route = routeFor(file);
   const html = await readHtml(file);
   const markup = html.replace(/<script\b[\s\S]*?<\/script>/gi, "");
+  const inlineBlocks = collectInlineBlocks(html);
+  for (const [kind, blocks, sources] of [
+    ["script", inlineBlocks.scripts, scriptSources],
+    ["style", inlineBlocks.styles, styleSources],
+  ]) {
+    for (const block of blocks) {
+      if (!sources.has(hashSource(block))) {
+        fail(
+          `${route}: an inline ${kind} (${block.trim().slice(0, 40)}...) is not covered by the Content Security Policy`
+        );
+      }
+    }
+  }
   const headingLevels = [...markup.matchAll(/<h([1-6])\b/gi)].map(match =>
     Number(match[1])
   );
