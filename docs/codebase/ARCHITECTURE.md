@@ -124,7 +124,7 @@ Evidence for each flow is cited in the tables below.
 | `generate-post-figures.yml`   | Manual only                                                                             | `contents: write`, `id-token: write`                                                                  | `generate-post-figures`   | Figure WebP files and MDX edits, committed with `[skip ci]`                        |
 | `verify-copilot-platform.yml` | Cron `17 12 * * 1`; manual                                                              | `verify`: `contents: read`, `id-token: write`; `publish`: `contents`, `pull-requests`, `issues` write | `verify-copilot-platform` | Report artifact (30 days), one draft PR or one issue                               |
 
-Only `verify-copilot-platform.yml` sets `timeout-minutes` (45 for `verify`, 10 for `publish`). GitHub-owned actions are referenced by major-version tag (`actions/checkout@v5`, `actions/setup-node@v5`, `actions/upload-artifact@v4`, `actions/download-artifact@v5`). The two Azure actions, `azure/login` and `Azure/static-web-apps-deploy`, are pinned to commit SHAs with the release tag in a trailing comment.
+Only `verify-copilot-platform.yml` sets `timeout-minutes` (45 for `verify`, 10 for `publish`). GitHub-owned actions are referenced by major-version tag (`actions/checkout@v7`, `actions/setup-node@v7`, `actions/upload-artifact@v7`, `actions/download-artifact@v8`). The two Azure actions, `azure/login` and `Azure/static-web-apps-deploy`, are pinned to commit SHAs with the release tag in a trailing comment.
 
 ### Newsletter API request pipeline (order in `handler`)
 
