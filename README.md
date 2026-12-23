@@ -546,6 +546,23 @@ secrets is **missing or empty**. Fix it:
 > always fail for them by design. Only pushes to `main` and PRs from branches in
 > this repo can deploy.
 
+### When the size budget trips
+
+`npm run check:site` fails the build when `dist/` passes 200 MB or 12,000 files.
+The Free plan allows 250 MB and 15,000 files per app, so the check is an early
+warning, not the limit. If it fails, work through these in order:
+
+1. Find what grew. Compare `dist/_astro` with the last good build. Images are
+   most of the weight.
+2. Trim image variants: drop screenshots that overlap and keep one clear image
+   per point.
+3. Move large video off the site and embed it from external hosting.
+4. Move the app to the Standard plan, which raises the app size limit to 500 MB.
+   Do this last, because Standard is a paid plan.
+
+Raise the budget in `scripts/check-site.mjs` only after one of these, and keep it
+below the plan limit.
+
 ### Custom domain (www.russrimmerman.com)
 
 In the Static Web App → **Custom domains**, add `www.russrimmerman.com` and
