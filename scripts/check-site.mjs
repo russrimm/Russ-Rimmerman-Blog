@@ -296,6 +296,16 @@ for (const file of htmlFiles) {
       }
     }
   }
+  // The CSP sets style-src-attr 'none', so the browser drops inline style
+  // attributes. Use a class, or a data attribute styled in global.css.
+  const styleAttribute = markup
+    .replace(/<style\b[\s\S]*?<\/style>/gi, "")
+    .match(/<[a-z][a-z0-9-]*\b[^>]*\sstyle\s*=\s*["']/i);
+  if (styleAttribute) {
+    fail(
+      `${route}: inline style attribute (${styleAttribute[0].slice(0, 60)}...) is blocked by the Content Security Policy`
+    );
+  }
   const headingLevels = [...markup.matchAll(/<h([1-6])\b/gi)].map(match =>
     Number(match[1])
   );

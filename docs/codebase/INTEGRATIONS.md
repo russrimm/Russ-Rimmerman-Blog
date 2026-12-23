@@ -97,6 +97,6 @@ Static Web Apps proxies `/api/*` to a managed Functions host and does not pass t
 
 ### Content Security Policy allowances tied to integrations
 
-`public/staticwebapp.config.json:26` allows `https://giscus.app` in `script-src`, `connect-src`, and `frame-src`, and `https://www.youtube.com` in `frame-src`. `scripts/check-site.mjs` fails the build if any rendered `<iframe src>` or `data-embed-src` origin is missing from `frame-src` (`check-site.mjs:189-196,572-582`).
+`public/staticwebapp.config.json:26` allows `https://giscus.app` in `script-src`, `connect-src`, and `frame-src`, and `https://www.youtube.com` in `frame-src`. `scripts/check-site.mjs` fails the build if any rendered `<iframe src>` or `data-embed-src` origin is missing from `frame-src` (`check-site.mjs:189-196,582-592`).
 
 Inline code is allowed only by SHA-256 hash. The source file keeps `'unsafe-inline'` as its default, and `scripts/apply-csp-hashes.mjs` replaces it in `dist/staticwebapp.config.json` at the end of `npm run build` with hashes of every inline script and style in the built pages. `check-site.mjs` fails if any block is left uncovered. A new third-party script that injects inline code would therefore be blocked until the build hashes it. giscus's client also loads `https://giscus.app/default.css`, which `style-src` does not allow, so the browser reports a violation each time comments load (observed 2026-12-22; see question 2 in `CONCERNS.md`).

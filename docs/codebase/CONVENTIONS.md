@@ -13,7 +13,7 @@
 | Scripts, workflows  | kebab-case file names; scripts are `.mjs` ES modules; tests are `*.test.mjs`.                                                                            | `set-draft.mjs`, `publish-scheduled.yml`, `notify-subscribers.test.mjs`               | `scripts/`, `.github/workflows/`                                       |
 | Content files       | kebab-case slugs. The slug is the filename without the extension and becomes `/blog/<slug>/`.                                                            | `starting-a-new-blog.mdx`                                                             | `src/content/blog/`, `src/pages/blog/[...slug].astro:10`               |
 | Constants/env vars  | `SCREAMING_SNAKE_CASE` for module constants and environment variables. `data-*` attributes (kebab-case) are the hooks between markup and client scripts. | `SITE_TITLE`, `MAX_BODY_BYTES`, `KIT_API_KEY`, `data-newsletter`, `data-term-trigger` | `src/consts.ts`, `api/src/functions/subscribe.js:6-10`, `.env.example` |
-| Private members     | No convention: authored code has no classes and no `#` private fields. A leading underscore only marks an unused parameter.                              | `_response` in a Vite middleware                                                      | `astro.config.mjs:88`                                                  |
+| Private members     | No convention: authored code has no classes and no `#` private fields. A leading underscore only marks an unused parameter.                              | `_response` in a Vite middleware                                                      | `astro.config.mjs:115`                                                 |
 
 ### 2) Formatting and Linting
 
@@ -24,12 +24,13 @@
   1. Exactly one `<h1>` per page, no skipped heading levels, and one banner, main, and footer landmark.
   2. Internal links use canonical trailing-slash paths and every target and `#anchor` must exist, in built pages and in MDX source links.
   3. Every `<img>` has `alt` and intrinsic `width`/`height`; `heroAlt` is required whenever `heroImage` is set (`src/content.config.ts:20-28`).
-  4. Date formatting is pinned to UTC, and the set of files allowed to format dates is fixed (`check-site.mjs:715-718`).
+  4. Date formatting is pinned to UTC, and the set of files allowed to format dates is fixed (`check-site.mjs:725-728`).
   5. Generated CSS must contain a visible `:focus-visible` style, the reduced-motion override, and print safeguards; source may not use `placeholder:text-ink-400` (contrast).
   6. Required security headers and Content Security Policy ("CSP") directives must exist, `script-src` and `style-src` must not allow `'unsafe-inline'` and must carry a hash for every inline script and style on every page (the hashes are written at the end of `npm run build` by `scripts/apply-csp-hashes.mjs`), third-party embed origins must be in `frame-src`, and `/_astro/*` must have immutable cache headers.
-  7. The gzipped search index must stay at or under 200 KiB (`check-site.mjs:652`).
+  7. The gzipped search index must stay at or under 200 KiB (`check-site.mjs:662`).
   8. Lockfile provenance: `scripts/check-lockfiles.mjs` fails if a lockfile contains an internal package-feed URL or an install root lacks a sibling `.npmrc` pinning the public registry.
-  9. The built `dist/` folder must stay at or under 200,000,000 bytes and 12,000 files. The Azure Static Web Apps ("SWA") Free plan allows 250 MB and 15,000 files per app, so the gate trips before a deploy does (`check-site.mjs:824-842`).
+  9. The built `dist/` folder must stay at or under 200,000,000 bytes and 12,000 files. The Azure Static Web Apps ("SWA") Free plan allows 250 MB and 15,000 files per app, so the gate trips before a deploy does (`check-site.mjs:834-852`).
+  10. No built page may contain an inline `style` attribute, because the CSP sets `style-src-attr 'none'` and the browser drops it (`check-site.mjs:299-308`). Markdown table alignment arrives as `data-align`, set by `tableCellAlignment` in `astro.config.mjs` and styled in `src/styles/global.css`.
 - Run commands: `npm run format`; `npx prettier --check <paths from package.json:32>` (read-only; it passed on 2026-12-21 and again on 2026-12-22 after the fixes); `npm run build`; `npm run check:site`; `npm test`.
 
 ### 3) Import and Module Conventions

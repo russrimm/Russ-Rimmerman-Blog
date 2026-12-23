@@ -56,12 +56,39 @@ function shikiPaletteStyles() {
   };
 }
 
+// MDX turns a table column's alignment into a JSX style prop, which renders as
+// style="text-align:right". The CSP sets style-src-attr 'none', so browsers drop
+// it and the column renders left-aligned. This moves the value to a data
+// attribute that global.css styles, before MDX builds the JSX.
+function tableCellAlignment() {
+  return tree => {
+    const visit = node => {
+      if (
+        node?.type === "element" &&
+        (node.tagName === "td" || node.tagName === "th") &&
+        node.properties?.align
+      ) {
+        node.properties.dataAlign = node.properties.align;
+        delete node.properties.align;
+      }
+
+      for (const child of node?.children ?? []) visit(child);
+    };
+
+    visit(tree);
+  };
+}
+
 // https://astro.build/config
 export default defineConfig({
   site: "https://www.russrimmerman.com",
   markdown: {
     processor: unified({
-      rehypePlugins: [accessibleCodeBlocks, shikiPaletteStyles],
+      rehypePlugins: [
+        accessibleCodeBlocks,
+        tableCellAlignment,
+        shikiPaletteStyles,
+      ],
     }),
     shikiConfig: {
       themes: {

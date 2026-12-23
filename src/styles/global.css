@@ -124,6 +124,17 @@ body {
 .prose :where(code):not(:where(.not-prose *, pre *)) {
   overflow-wrap: anywhere;
 }
+/* Markdown table column alignment. The CSP forbids inline styles, so
+ * tableCellAlignment in astro.config.mjs emits data-align instead of a style. */
+.prose :is(th, td)[data-align="left"] {
+  text-align: left;
+}
+.prose :is(th, td)[data-align="center"] {
+  text-align: center;
+}
+.prose :is(th, td)[data-align="right"] {
+  text-align: right;
+}
 
 /* Syntax highlighting.
  * Shiki's palette lives in classes rather than style attributes so the CSP can
