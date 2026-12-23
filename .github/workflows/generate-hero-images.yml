@@ -83,7 +83,7 @@ jobs:
 
       # Federated OIDC login — no secrets, just the identity's client/tenant IDs.
       - name: Azure login (OIDC)
-        uses: azure/login@v2
+        uses: azure/login@514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2 # v2.3.2
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
@@ -94,15 +94,21 @@ jobs:
           AZURE_OPENAI_ENDPOINT: ${{ vars.AZURE_OPENAI_ENDPOINT }}
           AZURE_OPENAI_IMAGE_DEPLOYMENT: ${{ vars.AZURE_OPENAI_IMAGE_DEPLOYMENT }}
           AZURE_OPENAI_CHAT_DEPLOYMENT: ${{ vars.AZURE_OPENAI_CHAT_DEPLOYMENT || secrets.AZURE_OPENAI_CHAT_DEPLOYMENT }}
+          # Dispatch inputs reach the shell as environment variables, so their
+          # values are never spliced into the script text.
+          INPUT_INCLUDE_DRAFTS: ${{ github.event.inputs.include_drafts }}
+          INPUT_STYLE: ${{ github.event.inputs.style }}
+          INPUT_SLUG: ${{ github.event.inputs.slug }}
+          INPUT_REGENERATE_ALL: ${{ github.event.inputs.regenerate_all }}
         run: |
           extra_args=""
-          if [ "${{ github.event.inputs.include_drafts }}" = "true" ]; then
+          if [ "$INPUT_INCLUDE_DRAFTS" = "true" ]; then
             extra_args="--include-drafts"
           fi
 
           # A `push` event carries no inputs, so style_input is empty there and
           # the default below is what every auto-generated new post gets.
-          style_input="${{ github.event.inputs.style }}"
+          style_input="$INPUT_STYLE"
           if [ -z "$style_input" ]; then
             style_input="content"
           fi
@@ -110,20 +116,29 @@ jobs:
             extra_args="$extra_args --presenter"
           fi
 
-          slug_input="${{ github.event.inputs.slug }}"
+          slug_input="$INPUT_SLUG"
           if [ -n "$slug_input" ]; then
             # Accept comma- or whitespace-separated slugs; normalize to spaces.
-            slugs=$(echo "$slug_input" | tr ',' ' ' | tr -s '[:space:]' ' ' | sed 's/^ //;s/ $//')
+            slugs=$(printf '%s' "$slug_input" | tr ',' ' ' | tr -s '[:space:]' ' ' | sed 's/^ //;s/ $//')
+            # Post slugs are kebab-case filenames. Reject anything else before it
+            # can reach a command line; `set -f` also turns off glob expansion.
+            set -f
+            for slug in $slugs; do
+              if ! grep -qE '^[a-z0-9][a-z0-9-]*$' <<< "$slug"; then
+                echo "::error::Slugs may contain only lowercase letters, numbers, and hyphens."
+                exit 1
+              fi
+            done
             echo "Regenerating hero image(s) for: $slugs (style=$style_input)"
             # shellcheck disable=SC2086
             npm run hero -- $slugs --force $extra_args
-          elif [ "${{ github.event.inputs.regenerate_all }}" = "true" ]; then
+          elif [ "$INPUT_REGENERATE_ALL" = "true" ]; then
             # Regenerate every post (filter out drafts unless include_drafts=true,
             # since positional slugs bypass the script's built-in draft filter).
-            include_drafts="${{ github.event.inputs.include_drafts }}"
+            include_drafts="$INPUT_INCLUDE_DRAFTS"
             slugs=""
             while IFS= read -r file; do
-              if [ "$include_drafts" != "true" ] && grep -qE '^draft:\s*true\s*$' "$file"; then
+              if [ "$include_drafts" != "true" ] && grep -qE '^draft:[[:space:]]*(true|True|TRUE)[[:space:]]*(#.*)?$' "$file"; then
                 echo "Skipping draft: $file"
                 continue
               fi
@@ -137,19 +152,24 @@ jobs:
             # shellcheck disable=SC2086
             npm run hero -- $slugs --force $extra_args
           else
+            # shellcheck disable=SC2086
             npm run hero -- --missing $extra_args
           fi
 
       - name: Commit generated images
+        env:
+          INPUT_STYLE: ${{ github.event.inputs.style }}
+          INPUT_SLUG: ${{ github.event.inputs.slug }}
+          INPUT_REGENERATE_ALL: ${{ github.event.inputs.regenerate_all }}
         run: |
           if [ -n "$(git status --porcelain)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -A
-            if [ "${{ github.event.inputs.regenerate_all }}" = "true" ]; then
-              git commit -m "chore: regenerate all hero images (style=${{ github.event.inputs.style }}) [skip ci]"
-            elif [ -n "${{ github.event.inputs.slug }}" ]; then
-              git commit -m "chore: regenerate hero image(s) for ${{ github.event.inputs.slug }} (style=${{ github.event.inputs.style }}) [skip ci]"
+            if [ "$INPUT_REGENERATE_ALL" = "true" ]; then
+              git commit -m "chore: regenerate all hero images (style=$INPUT_STYLE) [skip ci]"
+            elif [ -n "$INPUT_SLUG" ]; then
+              git commit -m "chore: regenerate hero image(s) for $INPUT_SLUG (style=$INPUT_STYLE) [skip ci]"
             else
               git commit -m "chore: auto-generate hero images for new posts [skip ci]"
             fi

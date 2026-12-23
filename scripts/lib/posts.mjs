@@ -7,6 +7,7 @@
 import { readdir, access } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { parseDraftValue } from "./frontmatter.mjs";
 
 export const ROOT = path.resolve(fileURLToPath(import.meta.url), "../../..");
 export const BLOG_DIR = path.join(ROOT, "src/content/blog");
@@ -35,17 +36,25 @@ export function parseFrontmatter(raw) {
     ? descMatch[1].trim().replace(/^['"]|['"]$/g, "")
     : "";
 
-  const tagsBlock = body.match(/^tags:\s*([\s\S]*?)(?=^\w|\Z)/m);
+  // `$(?![\s\S])` is JavaScript's end-of-input anchor; `\Z` is not supported
+  // and would match a literal "Z", which dropped the tags when `tags:` was the
+  // last frontmatter key.
+  const tagsBlock = body.match(/^tags:\s*([\s\S]*?)(?=^\w|$(?![\s\S]))/m);
   const tags = tagsBlock
     ? [...tagsBlock[1].matchAll(/["']([^"']+)["']/g)].map(m => m[1])
     : [];
+
+  // A missing flag means live (the schema default). A value that is not a YAML
+  // boolean is treated as a draft so the generators never spend on it.
+  const draftMatch = body.match(/^draft:(.*)$/m);
+  const draft = draftMatch ? parseDraftValue(draftMatch[1]) !== false : false;
 
   return {
     title,
     description,
     tags,
     hasHero: /^heroImage:\s*\S/m.test(body),
-    draft: /^draft:\s*true\s*$/m.test(body),
+    draft,
   };
 }
 

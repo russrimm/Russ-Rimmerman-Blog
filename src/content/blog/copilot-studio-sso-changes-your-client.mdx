@@ -2,9 +2,9 @@
 title: "The Copilot Studio Auth Trap: Turning On SSO Changes Your Client"
 heroImage: ../../assets/blog/copilot-studio-sso-changes-your-client.webp
 heroAlt: "Cinematic enterprise hero image representing Copilot Studio as an intelligent business operations center."
-description: "Turning on authentication breaks the Copilot Studio SDK with EnvironmentSettingViolation. Here's why Direct Line and a server-side token exchange are the fix."
+description: "Turning on authentication broke my Copilot Studio SDK client with EnvironmentSettingViolation. Here's my reading of it and the Direct Line route that worked."
 pubDate: 2026-07-15
-updatedDate: 2026-08-10
+updatedDate: 2026-12-22
 tags: ["Copilot Studio", "AI", "Agents", "Security"]
 featured: false
 draft: false
@@ -14,9 +14,10 @@ import Explain from "@/components/Explain.astro";
 
 While building **Portal 360°**, a single-pane-of-glass admin portal, I embedded
 a Copilot Studio agent as a second in-app assistant. The first version used the
-official SDK, `@microsoft/agents-copilotstudio-client`, and in a quick demo it
-answered questions fine. Then I turned on authentication so the agent could act
-as the signed-in admin, and the chat window returned:
+official software development kit ("SDK"),
+`@microsoft/agents-copilotstudio-client`, and in a quick demo it answered
+questions fine. Then I turned on authentication so the agent could act as the
+signed-in admin, and the chat window returned:
 
 ```text
 Sorry, something unexpected happened. We're looking into it.
@@ -27,59 +28,80 @@ Nothing about my *code* had changed. I'd only flipped a setting on the *agent*.
 That's when the same lesson I'd learned wiring up Intune showed up in a completely
 different costume:
 
-> **The permission model is only half the story.** Enabling SSO on a Copilot
-> Studio agent doesn't just change *whether* the user signs in. It changes
-> **what your client has to be capable of.** The scope you turned on implied a
-> protocol your client didn't speak.
+> **The permission model is only half the story.** Enabling single sign-on
+> ("SSO") on a Copilot Studio agent doesn't just change *whether* the user signs
+> in. It changes **what your client has to be capable of.** The scope you turned
+> on implied a protocol your client didn't speak.
 
-<Explain title="What is EnvironmentSettingViolation really telling you?">
-  It means the agent now expects the **token exchange** handshake
-  (`signin/tokenExchange` invoke activities) that SSO/authenticated bots use to
-  swap a user's identity for a bot-scoped token. Your client sent a plain access
-  token and never answered the OAuth card, so from the agent's point of view the
-  environment's auth setting was violated. The error is about a *missing
-  capability*, not a bad credential.
+<Explain title="What was EnvironmentSettingViolation telling me?">
+  The error code isn't in
+  [Microsoft's list of agent error codes](https://learn.microsoft.com/en-us/troubleshoot/power-platform/copilot-studio/authoring/error-codes),
+  so this is my reading of it, not an official explanation. In my build, it
+  appeared the moment I turned on SSO, with no change to my code. My best guess
+  is that the agent started expecting the **token exchange** handshake that SSO
+  uses: the client answers the sign-in prompt with a token (a
+  `signin/tokenExchange` invoke activity), and the agent
+  [exchanges it for an access token](https://learn.microsoft.com/en-us/microsoft-copilot-studio/configure-sso).
+  My client sent a plain access token and had nothing that answers an OAuth card,
+  so in my build it behaved like a *missing capability*, not a bad credential.
 </Explain>
+
+*Verified against Microsoft Learn on 2026-12-22. The Copilot Studio integration scenario comes from my own build in Portal 360°.*
 
 ## The SDK vs Direct Line decision is an auth decision
 
-Here's the part the quick-start doesn't emphasize: **the SDK doesn't do token
-exchange.** It's built for headless and "No authentication" scenarios, meaning
-server-to-server automation and custom native apps that own their own auth flow.
-The moment your agent has *any* auth mode other than "No authentication," the SDK
-is the wrong tool:
+Here's the part I didn't see coming: **with the SDK, authentication is your
+app's job.** The SDK supports
+[two authentication models](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/integrate-copilot-studio-web-native-apps#select-an-authentication-model):
+delegated access, where your own app signs the user in, and service-to-service
+access, which needs an agent set to "No authentication" and isn't available for
+[standard harness](/blog/copilot-studio-harnesses-compared/) agents. The moment
+I turned on authentication, my SDK client stopped working:
 
 ```typescript
-// This works in a demo, and breaks the instant the agent has SSO enabled.
+// This worked in my demo, and broke the moment I turned on SSO for the agent.
 const client = new CopilotStudioClient(settings, accessToken)
-// The SDK can't intercept the OAuth card or send signin/tokenExchange.
+// Nothing in my code answers the OAuth card or sends signin/tokenExchange.
 ```
 
-The fix isn't a different token. It's a different transport.
+In my build, the fix wasn't a different token. It was a different transport.
 [**Direct Line**](https://learn.microsoft.com/en-us/microsoft-copilot-studio/publication-connect-bot-to-custom-application)
-(the standard Bot Framework channel) supports the full token-exchange pattern
-that SSO-enabled agents require.
+(the standard Bot Framework channel) is the transport in
+[Microsoft's SSO sample](https://github.com/microsoft/CopilotStudioSamples/tree/main/sso/entra-id)
+for a custom website canvas. There, the web page intercepts the OAuth card, gets
+a token from Microsoft Entra ID, and posts a `signin/tokenExchange` invoke
+activity. Copilot Studio then
+[completes the exchange](https://learn.microsoft.com/en-us/microsoft-copilot-studio/configure-sso).
+A Direct Line token only
+[grants access to a conversation](https://learn.microsoft.com/en-us/microsoft-copilot-studio/publication-connect-bot-to-custom-application#get-direct-line-token);
+it isn't an end-user sign-in token.
+
+Here's the rule of thumb I use. It's my own recommendation from one build, not
+Microsoft guidance. The two connections
+[use different credentials and setup instructions](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/integrate-copilot-studio-web-native-apps#can-i-use-web-chat-or-direct-line-credentials-with-this-sdk),
+so pick one before you build:
 
 | Use **Direct Line** when… | Use the **SDK** when… |
 | --- | --- |
-| The agent has SSO / any authentication enabled | The agent uses "No authentication" |
-| You're in a browser and need OAuth cards to work | You're doing headless server-to-server calls |
-| You want token exchange for a seamless sign-in | You own a bespoke native auth flow |
-| It's a production web app with enterprise identity | It's automation with no user identity |
+| The agent uses SSO and your web page can answer its [sign-in prompt](https://learn.microsoft.com/en-us/microsoft-copilot-studio/configure-sso#configure-sso-in-your-web-page) | Your app signs the user in and calls the agent as that user ([delegated access](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/integrate-copilot-studio-web-native-apps#configure-delegated-user-access)) |
+| You want token exchange so users aren't [asked to sign in again](https://learn.microsoft.com/en-us/microsoft-copilot-studio/configure-sso#configure-sso-in-your-web-page) | A trusted backend calls as an application, with no signed-in user ([service-to-service](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/integrate-copilot-studio-web-native-apps#configure-service-to-service-s2s-application-access)) |
 
 <Explain title="Why did the demo work before I enabled auth?">
-  With "No authentication," there's no OAuth card and no token exchange, so the
-  SDK just relays messages and it looks perfect. Auth is the feature that exposes
-  the capability gap. This is exactly why a demo passing tells you very little
-  about whether the integration is production-ready.
+  With "[No authentication](https://learn.microsoft.com/en-us/microsoft-copilot-studio/configuration-end-user-authentication#no-authentication),"
+  the agent doesn't ask users to sign in, so there's no OAuth card to answer and
+  no token exchange to perform. A client that only relays messages looks
+  perfect. In my build, turning on authentication is what exposed the capability
+  gap. This is exactly why a demo passing tells you very little about whether
+  the integration is production-ready.
 </Explain>
 
 ## The pattern I landed on: Direct Line behind my own server route
 
 Switching to Direct Line also fixed a second problem I'd been fighting. I'd been
 calling SDK methods that didn't behave as I expected. Moving to the Direct Line
-REST flow made the integration boringly predictable, and it let me keep every
-secret server-side. The architecture became:
+Representational State Transfer ("REST") flow made the integration boringly
+predictable, and it let me keep every secret server-side. The architecture
+became:
 
 ```text
 [Browser] → [/api/copilot-studio/chat] → [Direct Line API] → [Copilot Studio agent]
@@ -91,51 +113,58 @@ My server route does the whole dance and the browser never sees a token:
 2. Start a conversation.
 3. Send the user's message.
 4. Poll for the agent's reply.
-5. Return a typed JSON payload to the frontend.
+5. Return a typed JavaScript Object Notation ("JSON") payload to the frontend.
 
 ```typescript
 // src/app/api/copilot-studio/chat/route.ts (shape, not secrets)
-const BOT_ID = process.env.COPILOT_STUDIO_BOT_ID          // e.g. cr7d6_serviceDesk
+const BOT_ID = process.env.COPILOT_STUDIO_BOT_ID          // e.g. contoso_serviceDesk
 const TENANT_ID = process.env.COPILOT_STUDIO_TENANT_ID    // <tenant-guid>
 const ENVIRONMENT_ID = process.env.COPILOT_STUDIO_ENVIRONMENT_ID // <environment-guid>
-// Direct Line secret is read server-side and NEVER shipped to the browser.
+// Tokens are requested and held server-side and NEVER shipped to the browser.
 ```
 
-<Explain title="Why route it through your own server (BFF)?">
-  This is the **Backend-for-Frontend** pattern. The Direct Line secret and any
-  user token stay on the server; the client just posts a message and renders the
-  reply. That keeps conversation state server-side, makes the frontend stateless,
-  and means a leaked bundle can never expose a channel secret. It's the same
-  discipline that keeps Graph tokens out of the browser: one rule, applied to
-  every external call.
+<Explain title="Why route it through your own server?">
+  This is the **Backend-for-Frontend** ("BFF") pattern. The Direct Line token
+  and any user token stay on the server; the client just posts a message and
+  renders the reply. That keeps conversation state server-side, makes the
+  frontend stateless, and means a leaked bundle can never expose a channel
+  credential. It's the same discipline that keeps Graph tokens out of the
+  browser: one rule, applied to every external call.
 </Explain>
 
 > A note on secrets: the environment variables above are **placeholders**. Never
-> commit real bot, tenant, or environment IDs, let alone a Direct Line secret,
-> to source control or ship them to the client. Keep them in server-side
+> commit real bot, tenant, or environment IDs, let alone a token or secret, to
+> source control or ship them to the client. Keep them in server-side
 > configuration.
 
 ## While you're in the Dataverse: usage is just transcripts
 
 One bonus lesson from the same feature. If you want per-agent usage metrics,
-you don't need a special analytics API. Copilot Studio writes it all to
-Dataverse. Two tables do the job:
+you don't need a special analytics API. Copilot Studio saves conversation
+transcripts to Dataverse by default. Two tables do the job:
 
-- **`bots`**: agent metadata. Watch `runtimeprovider`: `0` is a classic Power
-  Virtual Agents bot, `1` is a generative-AI agent. That one field tells you
-  which generation you're looking at.
-- **`conversationtranscripts`**: one row per conversation, each carrying the raw
-  Bot Framework activity JSON. Join on the bot's ID, bucket by `createdon`, and
-  you've got volume, trends, and a per-agent sparkline without any new endpoint.
+- **`bots`**: agent metadata. Its
+  [`runtimeprovider`](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/reference/entities/bot#runtimeprovider-choicesoptions)
+  column has two values: `0` is Power Virtual Agents and `1` is Nuance Mix Shell.
+- **`conversationtranscripts`**: roughly one row per conversation (a long or
+  resumed conversation can span
+  [several rows](https://learn.microsoft.com/en-us/microsoft-copilot-studio/analytics-transcripts-powerapps#understand-conversation-transcripts)),
+  each carrying the raw Bot Framework activity JSON. Join on the bot's ID, bucket
+  by `createdon`, and you've got volume, trends, and a per-agent sparkline
+  without any new endpoint. By default, a bulk delete job removes transcripts
+  older than 30 days, so
+  [change the retention period](https://learn.microsoft.com/en-us/microsoft-copilot-studio/analytics-transcripts-powerapps#change-the-default-retention-period)
+  if you want longer trends.
 
 It's a good reminder that "how do I measure this?" often has a boring,
 already-in-Dataverse answer.
 
 ## The through-line
 
-Whether it's Intune returning a 403 because a Graph scope wasn't backed by an
-RBAC role, or a Copilot Studio agent throwing `EnvironmentSettingViolation`
-because SSO demanded a protocol my client couldn't speak, it's the same trap:
+Whether it's Intune returning a 403 because a Graph scope wasn't backed by a
+role-based access control ("RBAC") role, or a Copilot Studio agent throwing
+`EnvironmentSettingViolation`
+because, as I read it, SSO demanded a protocol my client couldn't speak, it's the same trap:
 **the setting you toggled implied requirements you didn't see.** Design for the
 gap: pick the client that matches the auth mode, keep secrets server-side, and
 make the failure modes observable.
@@ -144,7 +173,3 @@ I wrote up the Intune half of this lesson separately in
 [The Intune Permission Trap](/blog/intune-graph-scope-is-only-half-the-permission/),
 and there's more agent-building material in the
 [Copilot Studio topic](/topics/copilot-studio/).
-
----
-
-*Last verified: July 2026, against the Copilot Studio integration in Portal 360°.*

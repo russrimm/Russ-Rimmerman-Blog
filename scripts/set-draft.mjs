@@ -1,5 +1,6 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { parseDraftValue } from "./lib/frontmatter.mjs";
 
 const root = process.cwd();
 const blogRoot = path.join(root, "src", "content", "blog");
@@ -47,9 +48,9 @@ function readDraft(source) {
     return null;
   }
   for (let index = 1; index < parsed.closingIndex; index += 1) {
-    const match = /^draft:\s*(true|false)\s*$/.exec(parsed.lines[index]);
+    const match = /^draft:(.*)$/.exec(parsed.lines[index]);
     if (match) {
-      return match[1] === "true";
+      return parseDraftValue(match[1]);
     }
   }
   return false;
@@ -171,6 +172,11 @@ async function main() {
     const due = posts.filter(
       post => post.draft === true && post.pubDate && post.pubDate <= today
     );
+    for (const post of posts.filter(candidate => candidate.draft === null)) {
+      console.warn(
+        `Skipping ${post.slug}: its draft value is not true or false.`
+      );
+    }
     if (due.length === 0) {
       console.log(`No drafts are due as of ${today}.`);
       return;

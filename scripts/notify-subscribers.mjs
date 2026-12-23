@@ -22,6 +22,7 @@ import { execFileSync } from "node:child_process";
 import { appendFile, readFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { parseDraftValue } from "./lib/frontmatter.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const BLOG_DIR = "src/content/blog";
@@ -64,7 +65,10 @@ export function parsePost(slug, source) {
     slug,
     title: readString(fields.title),
     description: readString(fields.description),
-    draft: fields.draft === "true",
+    // A missing flag means live (the schema default). A value that is not a
+    // YAML boolean is treated as a draft so it is never announced by mistake.
+    draft:
+      fields.draft !== undefined && parseDraftValue(fields.draft) !== false,
   };
 }
 
